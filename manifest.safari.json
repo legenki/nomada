@@ -14,8 +14,7 @@
     "<all_urls>"
   ],
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
@@ -32,8 +31,5 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  }
+  "options_page": "options.html"
 }

@@ -12,8 +12,8 @@ describe('Safari manifest & capabilities', () => {
       'storage', 'scripting', 'declarativeNetRequestWithHostAccess', 'nativeMessaging', 'alarms',
     ]);
     expect(manifest.host_permissions).toEqual(['<all_urls>']);
-    expect(manifest.background).toEqual({ service_worker: 'background.js', type: 'module' });
-    expect(manifest.options_ui).toEqual({ page: 'options.html', open_in_tab: true });
+    expect(manifest.background).toEqual({ service_worker: 'background.js' });
+    expect(manifest.options_page).toBe('options.html');
   });
 
   it('allows SOCKS5 with login and PAC when Safari capabilities are passed', () => {

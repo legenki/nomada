@@ -1,0 +1,3 @@
+// Shared Xcode configuration for Nomada Safari targets.
+// Put your Apple Developer Team ID in Local.xcconfig (git-ignored).
+#include? "Local.xcconfig"

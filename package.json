@@ -11,6 +11,8 @@
     "build:options": "vite build --config vite.config.options.ts",
     "build:firefox": "TARGET=firefox npm run build",
     "build:safari:web": "TARGET=safari npm run build",
+    "build:safari": "npm run build:safari:web && node scripts/sync-safari-resources.mjs",
+    "generate:safari": "xcodegen generate --spec safari/Nomada/project.yml",
     "dev:popup": "vite build --config vite.config.popup.ts --watch",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tools",
     "package": "npm run build && rm -f nomada-extension.zip && cd dist && zip -qrX ../nomada-extension.zip .",

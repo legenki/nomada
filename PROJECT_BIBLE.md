@@ -7,14 +7,15 @@ Nomada — расширение Chrome (Manifest V3) на TypeScript + Vite. О�
 
 **Без `chrome.debugger`:** подмена делается скриптом в мире страницы, поэтому Chrome не показывает баннер «расширение отлаживает браузер».
 
-## Chrome и Firefox
-Одна кодовая база, платформа выбирается при сборке: `TARGET=firefox` → константа `__TARGET__` (`vite.target.ts`), вывод в `dist-firefox/`, манифест `manifest.firefox.json`; ветки другого браузера выпадают из бандла. Тесты собираются как Chrome; Firefox-пути проверяются через параметры (`probeOrder`, `validateProfile`, `detectProxyType`) и модуль `firefox-proxy.ts`. Подробности — `docs/superpowers/specs/2026-10-29-firefox-port-design.md`, сборка для рецензентов AMO — `BUILD.md`.
-- Фон: Chrome — service worker; Firefox — фоновая страница (`background.scripts`).
-- Маршрутизация: Chrome — `chrome.proxy.settings` (fixed_servers / PAC); Firefox — `proxy.onRequest` (`firefox-proxy.ts`): постоянное событие, будит страницу; при включённой Nomada ответ `[proxyInfo, null]` — без запасного прямого соединения; при выключенной `undefined` — настройки браузера. PAC в Firefox не поддерживается.
-- SOCKS5 с логином работает только в Firefox (`SOCKS_LOGIN` в `src/lib/platform.ts`).
-- Проверка Auto: Chrome подменяет PAC так, чтобы через кандидата шёл только запрос к ipwho.is; Firefox отдаёт кандидата из `onRequest` для этого запроса (`probe-state.ts`).
-- Конфиг подмены для content scripts: Chrome — `storage.session` (+ `setAccessLevel`), Firefox — `storage.local` (у него нет `setAccessLevel`).
-- Firefox даёт отозвать доступ ко всем сайтам: без него Nomada не включается, при отзыве выключается, попап предлагает «Allow».
+## Chrome, Firefox и Safari
+Одна кодовая база, платформа выбирается при сборке: `TARGET=firefox` → `dist-firefox/` (`manifest.firefox.json`), `TARGET=safari` → `dist-safari/` (`manifest.safari.json`), по умолчанию Chrome → `dist/` (`manifest.json`); константа `__TARGET__` (`vite.target.ts`) вырезает код других браузеров из бандла. Тесты собираются как Chrome; Firefox- и Safari-пути проверяются через параметры и модули `firefox-proxy.ts` / `safari-proxy.ts`. Подробности — `docs/superpowers/specs/2026-10-29-firefox-port-design.md` и `docs/superpowers/specs/2026-11-25-safari-port-design.md`, сборка для рецензентов AMO — `BUILD.md`.
+- Фон: Chrome — service worker (`es`); Firefox — фоновая страница (`background.scripts`); Safari — service worker (`iife`).
+- Маршрутизация: Chrome — `chrome.proxy.settings` (fixed_servers / PAC); Firefox — `proxy.onRequest` (`firefox-proxy.ts`); Safari — `sendNativeMessage` (`safari-proxy.ts`) → `SafariWebExtensionHandler` → `NEPacketTunnelProvider` (`safari/NomadaCore/Sources/NomadaCore/ProxyRelay.swift`, локальный HTTP/CONNECT → HTTP/HTTPS/SOCKS5 релей на `Network.framework`, PAC через `NEProxySettings.proxyAutoConfigurationURL`).
+- SOCKS5 с логином работает в Firefox и Safari (`SOCKS_LOGIN` в `src/lib/platform.ts`).
+- Проверка Auto: Chrome — временный PAC; Firefox — `onRequest` (`probe-state.ts`); Safari — `ProxyProbe.swift` через эфемерный `ProxyRelay`, не затрагивая активный туннель.
+- Конфиг подмены для content scripts: Chrome — `storage.session` (+ `setAccessLevel`), Firefox и Safari — `storage.local`.
+- Firefox и Safari дают отозвать доступ ко всем сайтам: без него Nomada не включается, при отзыве выключается, попап предлагает «Allow».
+- Нативный Xcode-проект (macOS 13.3+ и iOS 16.4+) генерируется из `safari/Nomada/project.yml` (`npm run generate:safari`), ресурсы синхронизируются `npm run build:safari`, `DEVELOPMENT_TEAM` задаётся в `safari/Config/Local.xcconfig` (см. `Local.xcconfig.example`).
 
 ## Структура директорий
 - `/src/background/` — Service Worker: состояние, прокси, поиск места по IP, управление подменой.

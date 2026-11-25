@@ -1,0 +1,1 @@
+(function(){"use strict";const t="nomadaSpoof",a="nomada:config",o="local";function e(n){window.dispatchEvent(new CustomEvent(a,{detail:n?JSON.stringify(n):""}))}chrome.storage[o].get(t).then(n=>e(n[t]),()=>{}),chrome.storage.onChanged.addListener((n,i)=>{i===o&&t in n&&e(n[t].newValue)})})();

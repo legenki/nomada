@@ -1,0 +1,1055 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		047A70395567ECFE5814FA52 /* land-110m.json in Resources */ = {isa = PBXBuildFile; fileRef = 46E918839C89FC24D72F753C /* land-110m.json */; };
+		0EB8C12552BBADB4950E3DA1 /* options.js in Resources */ = {isa = PBXBuildFile; fileRef = 856C51838762A34D4904E29B /* options.js */; };
+		1533BDFD5E1ABCDB3F51D377 /* options.html in Resources */ = {isa = PBXBuildFile; fileRef = 2BE20B70CC04EEC9F07F11DE /* options.html */; };
+		15DB627D84B2FD324C88731C /* popup.css in Resources */ = {isa = PBXBuildFile; fileRef = E66145CD103F52204A6C058E /* popup.css */; };
+		15FA0E941D91E2AB745488F0 /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 962C466F5A0C8FE0557BC006 /* NomadaCore */; };
+		161A3402D823DEBEF02A868E /* options.js in Resources */ = {isa = PBXBuildFile; fileRef = 856C51838762A34D4904E29B /* options.js */; };
+		2A919D29E738E9B44432AD09 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 65C96DB3535A244004612F20 /* popup.js */; };
+		2A9216682D742F3B1C8D76B1 /* theme.js in Resources */ = {isa = PBXBuildFile; fileRef = 853B39A442DAA6AF6C382D1F /* theme.js */; };
+		2C556104355FB418910DE504 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71403024DBB29ECA24316CC /* SafariWebExtensionHandler.swift */; };
+		39BACB1E464C5AD9512B8EE4 /* Nomada Tunnel (iOS).appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 13C32815E9C09B69488A8417 /* Nomada Tunnel (iOS).appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3C4CD58A89B47B48C855B794 /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2BAA1611C8A470A11427B3E0 /* NomadaCore */; };
+		4659AB6E3E282ACB5758FD38 /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = AFA31D3BE522943FD7DF190B /* NomadaCore */; };
+		48328A8550386A164D78E6CD /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = A2AA67823F430C1D3A07CAA5 /* fonts */; };
+		48D7766A358D0AB8D4D0B632 /* NomadaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA9151BC996A8D9D39ED1FA /* NomadaApp.swift */; };
+		5828FFBAE60AD7093C2C82C9 /* spoof-main.js in Resources */ = {isa = PBXBuildFile; fileRef = D1CDC8D05B2E8637C3BD5284 /* spoof-main.js */; };
+		5F7813F90F923B017196A038 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC1850F25CDF60228202E236 /* Assets.xcassets */; };
+		61A1B249CEDEDABE274283EB /* Nomada Extension (iOS).appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2D620F94A27709AFA077B097 /* Nomada Extension (iOS).appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		61B34971F93899F9E7D781F9 /* spoof-main.js in Resources */ = {isa = PBXBuildFile; fileRef = D1CDC8D05B2E8637C3BD5284 /* spoof-main.js */; };
+		64A12D031F9E5AEB06F480E7 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 0EDE45380765DBF50AC4A857 /* popup.html */; };
+		69642AD8DBFEF1FC3F0D2F8C /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 810EF3C5400DAD98230199F0 /* PacketTunnelProvider.swift */; };
+		730A7136F89CAC5FB39B56F3 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 65C96DB3535A244004612F20 /* popup.js */; };
+		77B1502625E04EF391FCE5BE /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 71EABF08ACD019D9BA6EF776 /* NomadaCore */; };
+		7C2B30CB572FBE498F6FDF76 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14E0F5A48986FD4F2F9F9C49 /* ContentView.swift */; };
+		7E8424F6B349F2E152C2F815 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 5C84A26B95D4692B6551E783 /* icons */; };
+		8447543DB87F3BC511730699 /* options.css in Resources */ = {isa = PBXBuildFile; fileRef = 1AE1649A93274DA8B5A0A888 /* options.css */; };
+		86D91804BEFD1BF9567F591B /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 480A46BC64F60176F59647B8 /* NomadaCore */; };
+		899496EFA63B670519A86009 /* options.css in Resources */ = {isa = PBXBuildFile; fileRef = 1AE1649A93274DA8B5A0A888 /* options.css */; };
+		990B4C03FF71D4E7A14FBC43 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 0EDE45380765DBF50AC4A857 /* popup.html */; };
+		9F0926306AEF87BB64BFCC7D /* spoof-bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = EDD7F21BF96488513624E5F7 /* spoof-bridge.js */; };
+		A5C0EE206BF56ACD14878CE1 /* options.html in Resources */ = {isa = PBXBuildFile; fileRef = 2BE20B70CC04EEC9F07F11DE /* options.html */; };
+		AF3B36E938B69540E252C780 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = B586C1F0ECE3CA005B14B5B2 /* background.js */; };
+		B33F46C5C83FF5C353370E0C /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 810EF3C5400DAD98230199F0 /* PacketTunnelProvider.swift */; };
+		B96B00E57D8A03CFF29DD4FD /* Nomada Extension (macOS).appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 41232F4A1092895A7B28D8F6 /* Nomada Extension (macOS).appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BB675D5CD9F94174A23E2D15 /* popup.css in Resources */ = {isa = PBXBuildFile; fileRef = E66145CD103F52204A6C058E /* popup.css */; };
+		BDE086409854D6783CB4D783 /* land-110m.json in Resources */ = {isa = PBXBuildFile; fileRef = 46E918839C89FC24D72F753C /* land-110m.json */; };
+		CC333D3CEAC3893CB37CB43F /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = B586C1F0ECE3CA005B14B5B2 /* background.js */; };
+		CEB69FBAFD41431DD01808F9 /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 29B1D36E650AB25A8E80BE75 /* NomadaCore */; };
+		CF220852CC60FF9CEEE8F2CD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC1850F25CDF60228202E236 /* Assets.xcassets */; };
+		CF3652044790BA2439952C8B /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 5C84A26B95D4692B6551E783 /* icons */; };
+		CFF42E2065457178CC2F2514 /* spoof-bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = EDD7F21BF96488513624E5F7 /* spoof-bridge.js */; };
+		D1BD74D6468872A5E7E5EBF9 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 0A35BFF8058BE10F3CA04284 /* manifest.json */; };
+		DE136F76ED703032F4633A2A /* theme.js in Resources */ = {isa = PBXBuildFile; fileRef = 853B39A442DAA6AF6C382D1F /* theme.js */; };
+		E4C0869E55A49AAF495A4882 /* NomadaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA9151BC996A8D9D39ED1FA /* NomadaApp.swift */; };
+		E9B9193798A9607C069C045C /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71403024DBB29ECA24316CC /* SafariWebExtensionHandler.swift */; };
+		F654F031573238829E73594C /* Nomada Tunnel (macOS).appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 60AC4F6919C7965B4BA5CD01 /* Nomada Tunnel (macOS).appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FC30ED9BFFC65122AF6B4E51 /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = A2AA67823F430C1D3A07CAA5 /* fonts */; };
+		FE6CECC0E2CFF7843FD2C48E /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 0A35BFF8058BE10F3CA04284 /* manifest.json */; };
+		FFFF0E4DFF8A462D5D716CA4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14E0F5A48986FD4F2F9F9C49 /* ContentView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2EFA4EDF62E9D611250916A1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3B26EADA166E95649880EEFF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3B36835FFCA212C95DE3772A;
+			remoteInfo = "Nomada Extension (macOS)";
+		};
+		A37F551F9E38EC9D0B3ACC22 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3B26EADA166E95649880EEFF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C880C29B9B1F0D37595A804D;
+			remoteInfo = "Nomada Extension (iOS)";
+		};
+		EE8C731B067F51F0A1308EFB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3B26EADA166E95649880EEFF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8C54193217574B6F4A43CAE2;
+			remoteInfo = "Nomada Tunnel (macOS)";
+		};
+		FFD9689DB900E49F8C411089 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3B26EADA166E95649880EEFF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 91A3B08006650F941F689A66;
+			remoteInfo = "Nomada Tunnel (iOS)";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3C451FF41644E119B8344D99 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B96B00E57D8A03CFF29DD4FD /* Nomada Extension (macOS).appex in Embed Foundation Extensions */,
+				F654F031573238829E73594C /* Nomada Tunnel (macOS).appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4633CD2FDC5FE861B82B2482 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				61A1B249CEDEDABE274283EB /* Nomada Extension (iOS).appex in Embed Foundation Extensions */,
+				39BACB1E464C5AD9512B8EE4 /* Nomada Tunnel (iOS).appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0A35BFF8058BE10F3CA04284 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
+		0EDE45380765DBF50AC4A857 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = popup.html; sourceTree = "<group>"; };
+		13C32815E9C09B69488A8417 /* Nomada Tunnel (iOS).appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "Nomada Tunnel (iOS).appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		14E0F5A48986FD4F2F9F9C49 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1AE1649A93274DA8B5A0A888 /* options.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = options.css; sourceTree = "<group>"; };
+		2BE20B70CC04EEC9F07F11DE /* options.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = options.html; sourceTree = "<group>"; };
+		2D620F94A27709AFA077B097 /* Nomada Extension (iOS).appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "Nomada Extension (iOS).appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		34293293B1BF5C1DACB96F6D /* Nomada (macOS).app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Nomada (macOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		41232F4A1092895A7B28D8F6 /* Nomada Extension (macOS).appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Nomada Extension (macOS).appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		46E918839C89FC24D72F753C /* land-110m.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "land-110m.json"; sourceTree = "<group>"; };
+		5515EE310D57C8281D32BE18 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		5AA9151BC996A8D9D39ED1FA /* NomadaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NomadaApp.swift; sourceTree = "<group>"; };
+		5C84A26B95D4692B6551E783 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = "Shared (Extension)/Resources/icons"; sourceTree = SOURCE_ROOT; };
+		60AC4F6919C7965B4BA5CD01 /* Nomada Tunnel (macOS).appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Nomada Tunnel (macOS).appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		65C96DB3535A244004612F20 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = popup.js; sourceTree = "<group>"; };
+		669EEB20B27991395DEA5EBB /* NomadaCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = NomadaCore; path = ../NomadaCore; sourceTree = SOURCE_ROOT; };
+		810EF3C5400DAD98230199F0 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
+		853B39A442DAA6AF6C382D1F /* theme.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = theme.js; sourceTree = "<group>"; };
+		856C51838762A34D4904E29B /* options.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = options.js; sourceTree = "<group>"; };
+		87A96D73BF7393925924A8EA /* Nomada (iOS).app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Nomada (iOS).app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A2AA67823F430C1D3A07CAA5 /* fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = fonts; path = "Shared (Extension)/Resources/fonts"; sourceTree = SOURCE_ROOT; };
+		A71403024DBB29ECA24316CC /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		B586C1F0ECE3CA005B14B5B2 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
+		CC1850F25CDF60228202E236 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1CDC8D05B2E8637C3BD5284 /* spoof-main.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "spoof-main.js"; sourceTree = "<group>"; };
+		E66145CD103F52204A6C058E /* popup.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = popup.css; sourceTree = "<group>"; };
+		EDD7F21BF96488513624E5F7 /* spoof-bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "spoof-bridge.js"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		05E4EE5B8F443D5BAF614317 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				77B1502625E04EF391FCE5BE /* NomadaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		11CE0A3C90114471DDD2F5E9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				15FA0E941D91E2AB745488F0 /* NomadaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		723B40F151937ABA0D9245AE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3C4CD58A89B47B48C855B794 /* NomadaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DCC4E7417E5FA6B26B7CAD78 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86D91804BEFD1BF9567F591B /* NomadaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7BCE84B400489811F678706 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CEB69FBAFD41431DD01808F9 /* NomadaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FEC75C8A7D71056E2307F483 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4659AB6E3E282ACB5758FD38 /* NomadaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6E5FFFABD866A6B0D366F47C /* Shared (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				A71403024DBB29ECA24316CC /* SafariWebExtensionHandler.swift */,
+				EAB0B57B57A0A6A101EA7CD5 /* Resources */,
+			);
+			path = "Shared (Extension)";
+			sourceTree = "<group>";
+		};
+		A351F4734068C7FD3E5BCC6C /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				669EEB20B27991395DEA5EBB /* NomadaCore */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		A79A4E3303452373577294E8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				87A96D73BF7393925924A8EA /* Nomada (iOS).app */,
+				34293293B1BF5C1DACB96F6D /* Nomada (macOS).app */,
+				2D620F94A27709AFA077B097 /* Nomada Extension (iOS).appex */,
+				41232F4A1092895A7B28D8F6 /* Nomada Extension (macOS).appex */,
+				13C32815E9C09B69488A8417 /* Nomada Tunnel (iOS).appex */,
+				60AC4F6919C7965B4BA5CD01 /* Nomada Tunnel (macOS).appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BA3F1F7736A998C0C1C3B2B6 = {
+			isa = PBXGroup;
+			children = (
+				A351F4734068C7FD3E5BCC6C /* Packages */,
+				C18952356B0BAAE68F584DD4 /* safari */,
+				BC4E7D337BD56171B38AA2AD /* Shared (App) */,
+				6E5FFFABD866A6B0D366F47C /* Shared (Extension) */,
+				BBD9FE7C8FEAAA306CD31C11 /* Shared (Tunnel) */,
+				A79A4E3303452373577294E8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BBD9FE7C8FEAAA306CD31C11 /* Shared (Tunnel) */ = {
+			isa = PBXGroup;
+			children = (
+				810EF3C5400DAD98230199F0 /* PacketTunnelProvider.swift */,
+			);
+			path = "Shared (Tunnel)";
+			sourceTree = "<group>";
+		};
+		BC4E7D337BD56171B38AA2AD /* Shared (App) */ = {
+			isa = PBXGroup;
+			children = (
+				CC1850F25CDF60228202E236 /* Assets.xcassets */,
+				14E0F5A48986FD4F2F9F9C49 /* ContentView.swift */,
+				5AA9151BC996A8D9D39ED1FA /* NomadaApp.swift */,
+			);
+			path = "Shared (App)";
+			sourceTree = "<group>";
+		};
+		C18952356B0BAAE68F584DD4 /* safari */ = {
+			isa = PBXGroup;
+			children = (
+				E3E667099A310870CC1ACC55 /* Config */,
+			);
+			name = safari;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		E3E667099A310870CC1ACC55 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				5515EE310D57C8281D32BE18 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		EAB0B57B57A0A6A101EA7CD5 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B586C1F0ECE3CA005B14B5B2 /* background.js */,
+				A2AA67823F430C1D3A07CAA5 /* fonts */,
+				5C84A26B95D4692B6551E783 /* icons */,
+				46E918839C89FC24D72F753C /* land-110m.json */,
+				0A35BFF8058BE10F3CA04284 /* manifest.json */,
+				1AE1649A93274DA8B5A0A888 /* options.css */,
+				2BE20B70CC04EEC9F07F11DE /* options.html */,
+				856C51838762A34D4904E29B /* options.js */,
+				E66145CD103F52204A6C058E /* popup.css */,
+				0EDE45380765DBF50AC4A857 /* popup.html */,
+				65C96DB3535A244004612F20 /* popup.js */,
+				EDD7F21BF96488513624E5F7 /* spoof-bridge.js */,
+				D1CDC8D05B2E8637C3BD5284 /* spoof-main.js */,
+				853B39A442DAA6AF6C382D1F /* theme.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1D2C59DA9C1BC9259FDFB31A /* Nomada (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4613A7874972A73D8B16342D /* Build configuration list for PBXNativeTarget "Nomada (iOS)" */;
+			buildPhases = (
+				E13E3D578077953B38FE46D6 /* Sources */,
+				9BD85C4C326C3E5A040A49AE /* Resources */,
+				05E4EE5B8F443D5BAF614317 /* Frameworks */,
+				4633CD2FDC5FE861B82B2482 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				534FB3F676A7445753BE6D3A /* PBXTargetDependency */,
+				B6452434E75039A6BEF8A3B1 /* PBXTargetDependency */,
+			);
+			name = "Nomada (iOS)";
+			packageProductDependencies = (
+				71EABF08ACD019D9BA6EF776 /* NomadaCore */,
+			);
+			productName = "Nomada (iOS)";
+			productReference = 87A96D73BF7393925924A8EA /* Nomada (iOS).app */;
+			productType = "com.apple.product-type.application";
+		};
+		3B36835FFCA212C95DE3772A /* Nomada Extension (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 558F671CD1D6C5F9EFCB868F /* Build configuration list for PBXNativeTarget "Nomada Extension (macOS)" */;
+			buildPhases = (
+				65D6A1E248088496E9846E65 /* Sources */,
+				48AF8565B589E6F839251F27 /* Resources */,
+				723B40F151937ABA0D9245AE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Nomada Extension (macOS)";
+			packageProductDependencies = (
+				2BAA1611C8A470A11427B3E0 /* NomadaCore */,
+			);
+			productName = "Nomada Extension (macOS)";
+			productReference = 41232F4A1092895A7B28D8F6 /* Nomada Extension (macOS).appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8C54193217574B6F4A43CAE2 /* Nomada Tunnel (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4BED793FF8E0861409E1C9EC /* Build configuration list for PBXNativeTarget "Nomada Tunnel (macOS)" */;
+			buildPhases = (
+				DF9C1046F4FAE5B9D1E74804 /* Sources */,
+				E7BCE84B400489811F678706 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Nomada Tunnel (macOS)";
+			packageProductDependencies = (
+				29B1D36E650AB25A8E80BE75 /* NomadaCore */,
+			);
+			productName = "Nomada Tunnel (macOS)";
+			productReference = 60AC4F6919C7965B4BA5CD01 /* Nomada Tunnel (macOS).appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		91A3B08006650F941F689A66 /* Nomada Tunnel (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D154EB40D65BA7D817909573 /* Build configuration list for PBXNativeTarget "Nomada Tunnel (iOS)" */;
+			buildPhases = (
+				9074B81E5782066780CAC8D8 /* Sources */,
+				11CE0A3C90114471DDD2F5E9 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Nomada Tunnel (iOS)";
+			packageProductDependencies = (
+				962C466F5A0C8FE0557BC006 /* NomadaCore */,
+			);
+			productName = "Nomada Tunnel (iOS)";
+			productReference = 13C32815E9C09B69488A8417 /* Nomada Tunnel (iOS).appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C880C29B9B1F0D37595A804D /* Nomada Extension (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 95CF73721DF6060F884EA80E /* Build configuration list for PBXNativeTarget "Nomada Extension (iOS)" */;
+			buildPhases = (
+				265E75B0CEFC79D069BA2D2D /* Sources */,
+				ABB00FE013CC2343CC77C1D7 /* Resources */,
+				FEC75C8A7D71056E2307F483 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Nomada Extension (iOS)";
+			packageProductDependencies = (
+				AFA31D3BE522943FD7DF190B /* NomadaCore */,
+			);
+			productName = "Nomada Extension (iOS)";
+			productReference = 2D620F94A27709AFA077B097 /* Nomada Extension (iOS).appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D6B2BE88C1850EDEA8FD8636 /* Nomada (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2B2F4F4E4CD6C7B28FC6C1C1 /* Build configuration list for PBXNativeTarget "Nomada (macOS)" */;
+			buildPhases = (
+				57D73AEDF472564FF02921D6 /* Sources */,
+				22186A2CA731F6827E798DA9 /* Resources */,
+				DCC4E7417E5FA6B26B7CAD78 /* Frameworks */,
+				3C451FF41644E119B8344D99 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7728429312517E62A87F9776 /* PBXTargetDependency */,
+				8539928AD5687FBF6F80C404 /* PBXTargetDependency */,
+			);
+			name = "Nomada (macOS)";
+			packageProductDependencies = (
+				480A46BC64F60176F59647B8 /* NomadaCore */,
+			);
+			productName = "Nomada (macOS)";
+			productReference = 34293293B1BF5C1DACB96F6D /* Nomada (macOS).app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3B26EADA166E95649880EEFF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1D2C59DA9C1BC9259FDFB31A = {
+						ProvisioningStyle = Automatic;
+					};
+					3B36835FFCA212C95DE3772A = {
+						ProvisioningStyle = Automatic;
+					};
+					8C54193217574B6F4A43CAE2 = {
+						ProvisioningStyle = Automatic;
+					};
+					91A3B08006650F941F689A66 = {
+						ProvisioningStyle = Automatic;
+					};
+					C880C29B9B1F0D37595A804D = {
+						ProvisioningStyle = Automatic;
+					};
+					D6B2BE88C1850EDEA8FD8636 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = ED65EA52D9B5A62DF356074D /* Build configuration list for PBXProject "Nomada" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BA3F1F7736A998C0C1C3B2B6;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				917793CDBE3E53078DB8EAEB /* XCLocalSwiftPackageReference "../NomadaCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A79A4E3303452373577294E8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D6B2BE88C1850EDEA8FD8636 /* Nomada (macOS) */,
+				3B36835FFCA212C95DE3772A /* Nomada Extension (macOS) */,
+				8C54193217574B6F4A43CAE2 /* Nomada Tunnel (macOS) */,
+				1D2C59DA9C1BC9259FDFB31A /* Nomada (iOS) */,
+				C880C29B9B1F0D37595A804D /* Nomada Extension (iOS) */,
+				91A3B08006650F941F689A66 /* Nomada Tunnel (iOS) */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		22186A2CA731F6827E798DA9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF220852CC60FF9CEEE8F2CD /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		48AF8565B589E6F839251F27 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF3B36E938B69540E252C780 /* background.js in Resources */,
+				FC30ED9BFFC65122AF6B4E51 /* fonts in Resources */,
+				7E8424F6B349F2E152C2F815 /* icons in Resources */,
+				047A70395567ECFE5814FA52 /* land-110m.json in Resources */,
+				FE6CECC0E2CFF7843FD2C48E /* manifest.json in Resources */,
+				8447543DB87F3BC511730699 /* options.css in Resources */,
+				1533BDFD5E1ABCDB3F51D377 /* options.html in Resources */,
+				0EB8C12552BBADB4950E3DA1 /* options.js in Resources */,
+				15DB627D84B2FD324C88731C /* popup.css in Resources */,
+				990B4C03FF71D4E7A14FBC43 /* popup.html in Resources */,
+				2A919D29E738E9B44432AD09 /* popup.js in Resources */,
+				9F0926306AEF87BB64BFCC7D /* spoof-bridge.js in Resources */,
+				61B34971F93899F9E7D781F9 /* spoof-main.js in Resources */,
+				DE136F76ED703032F4633A2A /* theme.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9BD85C4C326C3E5A040A49AE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F7813F90F923B017196A038 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ABB00FE013CC2343CC77C1D7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC333D3CEAC3893CB37CB43F /* background.js in Resources */,
+				48328A8550386A164D78E6CD /* fonts in Resources */,
+				CF3652044790BA2439952C8B /* icons in Resources */,
+				BDE086409854D6783CB4D783 /* land-110m.json in Resources */,
+				D1BD74D6468872A5E7E5EBF9 /* manifest.json in Resources */,
+				899496EFA63B670519A86009 /* options.css in Resources */,
+				A5C0EE206BF56ACD14878CE1 /* options.html in Resources */,
+				161A3402D823DEBEF02A868E /* options.js in Resources */,
+				BB675D5CD9F94174A23E2D15 /* popup.css in Resources */,
+				64A12D031F9E5AEB06F480E7 /* popup.html in Resources */,
+				730A7136F89CAC5FB39B56F3 /* popup.js in Resources */,
+				CFF42E2065457178CC2F2514 /* spoof-bridge.js in Resources */,
+				5828FFBAE60AD7093C2C82C9 /* spoof-main.js in Resources */,
+				2A9216682D742F3B1C8D76B1 /* theme.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		265E75B0CEFC79D069BA2D2D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E9B9193798A9607C069C045C /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		57D73AEDF472564FF02921D6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FFFF0E4DFF8A462D5D716CA4 /* ContentView.swift in Sources */,
+				E4C0869E55A49AAF495A4882 /* NomadaApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		65D6A1E248088496E9846E65 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C556104355FB418910DE504 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9074B81E5782066780CAC8D8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				69642AD8DBFEF1FC3F0D2F8C /* PacketTunnelProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DF9C1046F4FAE5B9D1E74804 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B33F46C5C83FF5C353370E0C /* PacketTunnelProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E13E3D578077953B38FE46D6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C2B30CB572FBE498F6FDF76 /* ContentView.swift in Sources */,
+				48D7766A358D0AB8D4D0B632 /* NomadaApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		534FB3F676A7445753BE6D3A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C880C29B9B1F0D37595A804D /* Nomada Extension (iOS) */;
+			targetProxy = A37F551F9E38EC9D0B3ACC22 /* PBXContainerItemProxy */;
+		};
+		7728429312517E62A87F9776 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3B36835FFCA212C95DE3772A /* Nomada Extension (macOS) */;
+			targetProxy = 2EFA4EDF62E9D611250916A1 /* PBXContainerItemProxy */;
+		};
+		8539928AD5687FBF6F80C404 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8C54193217574B6F4A43CAE2 /* Nomada Tunnel (macOS) */;
+			targetProxy = EE8C731B067F51F0A1308EFB /* PBXContainerItemProxy */;
+		};
+		B6452434E75039A6BEF8A3B1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 91A3B08006650F941F689A66 /* Nomada Tunnel (iOS) */;
+			targetProxy = FFD9689DB900E49F8C411089 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		03A718DBF92D97C8FCDD73D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Nomada-iOS.entitlements";
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.extension;
+				PRODUCT_NAME = "Nomada Extension";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		147503FCF077781F8F9AE984 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Nomada-iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada;
+				PRODUCT_NAME = Nomada;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3278A187BBCFEA1000143E81 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "macOS (Extension)/NomadaExtension-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.extension;
+				PRODUCT_NAME = "Nomada Extension";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		353CFE45C289B809DF73289D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Nomada-iOS.entitlements";
+				INFOPLIST_FILE = "Shared (Tunnel)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.tunnel;
+				PRODUCT_NAME = "Nomada Tunnel";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4309F27A19D8EC85FD27EE76 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5515EE310D57C8281D32BE18 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MARKETING_VERSION = 1.5.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		4EDFAE623A9EDE7E65EC18B0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Shared (Tunnel)/NomadaTunnel-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "Shared (Tunnel)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.tunnel;
+				PRODUCT_NAME = "Nomada Tunnel";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		5AEE3B063741B713B826B5A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "macOS (Extension)/NomadaExtension-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.extension;
+				PRODUCT_NAME = "Nomada Extension";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		93CFF5DA66A286B46DE05765 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "macOS (App)/Nomada-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada;
+				PRODUCT_NAME = Nomada;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		9E6E3CDDF96AADF0B44AE375 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Shared (Tunnel)/NomadaTunnel-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "Shared (Tunnel)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.tunnel;
+				PRODUCT_NAME = "Nomada Tunnel";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		ABC0C61684B17F31AB3CFB43 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Nomada-iOS.entitlements";
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.extension;
+				PRODUCT_NAME = "Nomada Extension";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C43621FE1900A5422B7FFD9A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Nomada-iOS.entitlements";
+				INFOPLIST_FILE = "Shared (Tunnel)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada.tunnel;
+				PRODUCT_NAME = "Nomada Tunnel";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E0DFC0DD96F3683C977834DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "iOS (App)/Nomada-iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada;
+				PRODUCT_NAME = Nomada;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E74935C803B52E9D6DC175EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5515EE310D57C8281D32BE18 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MARKETING_VERSION = 1.5.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		F618DCF33AFA629E0B93CEA2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "macOS (App)/Nomada-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.legenki.nomada;
+				PRODUCT_NAME = Nomada;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2B2F4F4E4CD6C7B28FC6C1C1 /* Build configuration list for PBXNativeTarget "Nomada (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F618DCF33AFA629E0B93CEA2 /* Debug */,
+				93CFF5DA66A286B46DE05765 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4613A7874972A73D8B16342D /* Build configuration list for PBXNativeTarget "Nomada (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0DFC0DD96F3683C977834DB /* Debug */,
+				147503FCF077781F8F9AE984 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4BED793FF8E0861409E1C9EC /* Build configuration list for PBXNativeTarget "Nomada Tunnel (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4EDFAE623A9EDE7E65EC18B0 /* Debug */,
+				9E6E3CDDF96AADF0B44AE375 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		558F671CD1D6C5F9EFCB868F /* Build configuration list for PBXNativeTarget "Nomada Extension (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5AEE3B063741B713B826B5A3 /* Debug */,
+				3278A187BBCFEA1000143E81 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		95CF73721DF6060F884EA80E /* Build configuration list for PBXNativeTarget "Nomada Extension (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				03A718DBF92D97C8FCDD73D9 /* Debug */,
+				ABC0C61684B17F31AB3CFB43 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D154EB40D65BA7D817909573 /* Build configuration list for PBXNativeTarget "Nomada Tunnel (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				353CFE45C289B809DF73289D /* Debug */,
+				C43621FE1900A5422B7FFD9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ED65EA52D9B5A62DF356074D /* Build configuration list for PBXProject "Nomada" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4309F27A19D8EC85FD27EE76 /* Debug */,
+				E74935C803B52E9D6DC175EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		917793CDBE3E53078DB8EAEB /* XCLocalSwiftPackageReference "../NomadaCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../NomadaCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		29B1D36E650AB25A8E80BE75 /* NomadaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NomadaCore;
+		};
+		2BAA1611C8A470A11427B3E0 /* NomadaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NomadaCore;
+		};
+		480A46BC64F60176F59647B8 /* NomadaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NomadaCore;
+		};
+		71EABF08ACD019D9BA6EF776 /* NomadaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NomadaCore;
+		};
+		962C466F5A0C8FE0557BC006 /* NomadaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NomadaCore;
+		};
+		AFA31D3BE522943FD7DF190B /* NomadaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NomadaCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3B26EADA166E95649880EEFF /* Project object */;
+}

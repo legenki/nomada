@@ -1,0 +1,201 @@
+name: Nomada
+options:
+  bundleIdPrefix: com.legenki
+  deploymentTarget:
+    macOS: "13.3"
+    iOS: "16.4"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+configFiles:
+  Debug: ../Config/Base.xcconfig
+  Release: ../Config/Base.xcconfig
+
+packages:
+  NomadaCore:
+    path: ../NomadaCore
+
+settings:
+  base:
+    MARKETING_VERSION: "1.5.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  Nomada (macOS):
+    type: application
+    platform: macOS
+    sources:
+      - path: Shared (App)/NomadaApp.swift
+      - path: Shared (App)/ContentView.swift
+      - path: Shared (App)/Assets.xcassets
+    info:
+      path: macOS (App)/Info.plist
+      properties:
+        CFBundleDisplayName: Nomada
+        LSMinimumSystemVersion: "13.3"
+    entitlements:
+      path: macOS (App)/Nomada-macOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada
+        PRODUCT_NAME: Nomada
+    dependencies:
+      - target: Nomada Extension (macOS)
+        embed: true
+      - target: Nomada Tunnel (macOS)
+        embed: true
+      - package: NomadaCore
+
+  Nomada Extension (macOS):
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Shared (Extension)/SafariWebExtensionHandler.swift
+      - path: Shared (Extension)/Resources
+        excludes:
+          - "icons/**"
+          - "fonts/**"
+          - "icons"
+          - "fonts"
+        buildPhase: resources
+      - path: Shared (Extension)/Resources/icons
+        type: folder
+        buildPhase: resources
+      - path: Shared (Extension)/Resources/fonts
+        type: folder
+        buildPhase: resources
+    info:
+      path: macOS (Extension)/Info.plist
+      properties:
+        CFBundleDisplayName: Nomada
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: macOS (Extension)/NomadaExtension-macOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.extension
+        PRODUCT_NAME: Nomada Extension
+    dependencies:
+      - package: NomadaCore
+
+  Nomada Tunnel (macOS):
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Shared (Tunnel)/PacketTunnelProvider.swift
+    info:
+      path: Shared (Tunnel)/Info.plist
+      properties:
+        CFBundleDisplayName: Nomada Tunnel
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: Shared (Tunnel)/NomadaTunnel-macOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.tunnel
+        PRODUCT_NAME: Nomada Tunnel
+    dependencies:
+      - package: NomadaCore
+
+  Nomada (iOS):
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared (App)/NomadaApp.swift
+      - path: Shared (App)/ContentView.swift
+      - path: Shared (App)/Assets.xcassets
+    info:
+      path: iOS (App)/Info.plist
+      properties:
+        CFBundleDisplayName: Nomada
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: iOS (App)/Nomada-iOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada
+        PRODUCT_NAME: Nomada
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: Nomada Extension (iOS)
+        embed: true
+      - target: Nomada Tunnel (iOS)
+        embed: true
+      - package: NomadaCore
+
+  Nomada Extension (iOS):
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Shared (Extension)/SafariWebExtensionHandler.swift
+      - path: Shared (Extension)/Resources
+        excludes:
+          - "icons/**"
+          - "fonts/**"
+          - "icons"
+          - "fonts"
+        buildPhase: resources
+      - path: Shared (Extension)/Resources/icons
+        type: folder
+        buildPhase: resources
+      - path: Shared (Extension)/Resources/fonts
+        type: folder
+        buildPhase: resources
+    info:
+      path: iOS (Extension)/Info.plist
+      properties:
+        CFBundleDisplayName: Nomada
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: iOS (App)/Nomada-iOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.extension
+        PRODUCT_NAME: Nomada Extension
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: NomadaCore
+
+  Nomada Tunnel (iOS):
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Shared (Tunnel)/PacketTunnelProvider.swift
+    info:
+      path: Shared (Tunnel)/Info.plist
+      properties:
+        CFBundleDisplayName: Nomada Tunnel
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: iOS (App)/Nomada-iOS.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.tunnel
+        PRODUCT_NAME: Nomada Tunnel
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: NomadaCore
+
+schemes:
+  Nomada (macOS):
+    build:
+      targets:
+        Nomada (macOS): all
+  Nomada (iOS):
+    build:
+      targets:
+        Nomada (iOS): all

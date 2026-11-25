@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
-import { define, outDir } from './vite.target';
+import { define, outDir, target } from './vite.target';
 
 export default defineConfig({
   define,
@@ -10,7 +10,8 @@ export default defineConfig({
     emptyOutDir: true,
     lib: {
       entry: resolve(__dirname, 'src/background/index.ts'),
-      formats: ['es'],
+      formats: [target === 'safari' ? 'iife' : 'es'],
+      name: 'nomada_background',
       fileName: () => 'background.js',
     },
     rollupOptions: { external: [] },
