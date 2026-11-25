@@ -6,8 +6,8 @@ import type { SpoofConfig } from '../types';
 
 const KEY = 'nomadaSpoof';
 const EVENT = 'nomada:config';
-// Firefox keeps the config in local storage: it can't open session storage to content scripts.
-const AREA = __TARGET__ === 'firefox' ? 'local' : 'session';
+// Firefox and Safari keep the config in local storage (cleared when spoofing stops).
+const AREA = __TARGET__ === 'chrome' ? 'session' : 'local';
 
 function send(config: SpoofConfig | null | undefined): void {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: config ? JSON.stringify(config) : '' }));

@@ -1,9 +1,9 @@
-// What differs between the Chrome and Firefox builds (see vite.target.ts).
+// What differs between the Chrome, Firefox and Safari builds (see vite.target.ts).
 
 export const TARGET = __TARGET__;
 
-/** Firefox can log in to SOCKS5 proxies; Chrome can't answer their auth. */
-export const SOCKS_LOGIN = __TARGET__ === 'firefox';
+/** Firefox (proxy.onRequest) and Safari (native Swift relay) can log in to SOCKS5 proxies; Chrome can't. */
+export const SOCKS_LOGIN = __TARGET__ === 'firefox' || __TARGET__ === 'safari';
 
-/** Firefox routes each request itself (proxy.onRequest) and can't run a PAC script there. */
-export const SUPPORTS_PAC = __TARGET__ === 'chrome';
+/** Chrome (proxy.settings) and Safari (NEProxySettings) support remote PAC scripts; Firefox doesn't. */
+export const SUPPORTS_PAC = __TARGET__ === 'chrome' || __TARGET__ === 'safari';

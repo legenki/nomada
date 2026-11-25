@@ -1,5 +1,5 @@
 /** Replaced at build time with the browser the build is for (see vite.target.ts). */
-declare const __TARGET__: 'chrome' | 'firefox';
+declare const __TARGET__: 'chrome' | 'firefox' | 'safari';
 
 // Firefox-only parts of the proxy API, which @types/chrome doesn't describe.
 declare namespace chrome.proxy {

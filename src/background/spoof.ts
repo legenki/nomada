@@ -4,8 +4,9 @@ import { acceptLanguageFor } from '../lib/country-locales';
 // Shared with src/content/spoof-bridge.ts.
 const CONFIG_KEY = 'nomadaSpoof';
 // Content scripts read the config from here. Firefox can't open session storage
-// to them (no setAccessLevel), so it uses local storage, cleared when spoofing stops.
-const configArea = () => (__TARGET__ === 'firefox' ? chrome.storage.local : chrome.storage.session);
+// to them (no setAccessLevel), and Safari's session access level is inconsistent
+// across versions, so both use local storage (cleared when spoofing stops).
+const configArea = () => (__TARGET__ === 'chrome' ? chrome.storage.session : chrome.storage.local);
 const ACCEPT_LANGUAGE_RULE = 1;
 const SCRIPTS: chrome.scripting.RegisteredContentScript[] = [
   // Order matters: the page-world script must be listening before the bridge speaks.
@@ -16,7 +17,7 @@ const SCRIPTS: chrome.scripting.RegisteredContentScript[] = [
   matches: ['<all_urls>'],
   runAt: 'document_start',
   allFrames: true,
-  matchOriginAsFallback: true, // about:blank / srcdoc frames too
+  ...(__TARGET__ === 'safari' ? {} : { matchOriginAsFallback: true }), // about:blank / srcdoc frames
   persistAcrossSessions: false, // re-registered by the startup reconcile
 } as chrome.scripting.RegisteredContentScript));
 
@@ -25,7 +26,10 @@ const ALL_RESOURCE_TYPES = (__TARGET__ === 'firefox'
   ? ['main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'imageset', 'font', 'object', 'object_subrequest',
     'xmlhttprequest', 'xslt', 'ping', 'beacon', 'xml_dtd', 'media', 'websocket', 'csp_report', 'web_manifest',
     'speculative', 'json', 'other']
-  : Object.values(chrome.declarativeNetRequest.ResourceType)) as chrome.declarativeNetRequest.ResourceType[];
+  : __TARGET__ === 'safari'
+    ? ['main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font', 'object',
+      'xmlhttprequest', 'ping', 'csp_report', 'media', 'websocket', 'other']
+    : Object.values(chrome.declarativeNetRequest.ResourceType)) as chrome.declarativeNetRequest.ResourceType[];
 
 /**
  * Make pages see `config` (or nothing, when null): page scripts are registered
