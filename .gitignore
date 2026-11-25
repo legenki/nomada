@@ -5,3 +5,7 @@ dist/
 dist-firefox/
 .cache/
 out/
+dist-safari/
+safari/NomadaCore/.build/
+safari/Config/Local.xcconfig
+**/xcuserdata/
