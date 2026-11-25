@@ -316,7 +316,7 @@ setInterval(tickClock, 1000);
 // ── Start ───────────────────────────────────────────────────────────────────
 
 globe.start();
-if (TARGET === 'firefox') void checkSiteAccess();
+if (TARGET === 'firefox' || TARGET === 'safari') void checkSiteAccess();
 void globe.loadLand(chrome.runtime.getURL('land-110m.json')).catch(() => {});
 
 (async () => {

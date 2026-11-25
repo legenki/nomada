@@ -5,6 +5,7 @@ import { SOCKS_LOGIN, TARGET } from '../lib/platform';
 import { applyProxy, pacRoute, routeBody } from './proxy';
 import { LOOKUP_HOST, probeLookup } from './places';
 import { activeProbe, setProbe } from './probe-state';
+import { detectSafariProxy } from './safari-proxy';
 
 // Extensions can't open raw sockets, so a proxy's protocol is found by sending
 // one real request through the browser with each type in turn.
@@ -59,6 +60,9 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 150));
  * meanwhile, and the stored proxy setting is put back afterwards.
  */
 export async function detectProxyType(target: ProbeTarget, data: WooPortalData, platform = TARGET): Promise<DetectResult> {
+  if (__TARGET__ === 'safari' || platform === 'safari') {
+    return detectSafariProxy(target, data.realPlace?.ip);
+  }
   // Chrome has one browser-wide proxy setting: swap in a PAC that sends only the
   // lookup through the candidate. Firefox's proxy.onRequest reads the probe itself.
   const viaPac = platform === 'chrome';

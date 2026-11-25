@@ -6,6 +6,7 @@ import { refreshIcon } from './icon';
 import { LOOKUP_HOST, lookupDirectPlace, lookupProxyPlace } from './places';
 import { answerProbeChallenge, detectProxyType, noteProxyError } from './detect';
 import { installFirefoxProxy } from './firefox-proxy';
+import { getSafariProxyStatus, reconcileSafariStatus } from './safari-proxy';
 import { createFailover, failoverChain, isProxyFailure, withDirect, withFailoverSettings, withoutMoves } from './failover';
 import { activeProbe } from './probe-state';
 import { isFresh, spoofConfigOf, withProxyPlace } from './state-helpers';
@@ -36,6 +37,9 @@ function whenIdle(): Promise<void> {
 }
 
 
+const SAFARI_POLL_ALARM = 'nomada-safari-poll';
+let lastSafariErrorCount = 0;
+
 interface Reapply { proxy?: boolean; spoof?: boolean }
 
 function commit(update: (d: WooPortalData) => WooPortalData, force: Reapply = {}): Promise<ActionResult> {
@@ -45,8 +49,20 @@ function commit(update: (d: WooPortalData) => WooPortalData, force: Reapply = {}
     await writeData(next);
 
     let result = OK;
-    if (force.proxy || activeProfileOf(prev)?.id !== activeProfileOf(next)?.id) {
+    if (
+      force.proxy
+      || activeProfileOf(prev)?.id !== activeProfileOf(next)?.id
+      || Boolean(prev.failover?.exhausted) !== Boolean(next.failover?.exhausted)
+    ) {
       result = await applyProxy(next);
+    }
+    if (__TARGET__ === 'safari') {
+      if (activeProfileOf(next)) {
+        chrome.alarms.create(SAFARI_POLL_ALARM, { periodInMinutes: 0.5 });
+      } else {
+        void chrome.alarms.clear(SAFARI_POLL_ALARM);
+        lastSafariErrorCount = 0;
+      }
     }
     const spoof = spoofConfigOf(next);
     if (force.spoof || JSON.stringify(spoofConfigOf(prev)) !== JSON.stringify(spoof)) {
@@ -116,9 +132,9 @@ async function refreshProxyPlace(force = false, fromDirect = false): Promise<Act
 const ALL_SITES: chrome.permissions.Permissions = { origins: ['<all_urls>'] };
 
 async function enable(): Promise<ActionResult> {
-  // Firefox only routes requests to sites Nomada may access, and people can
-  // revoke that: switching on without it would leave traffic unproxied.
-  if (__TARGET__ === 'firefox' && !(await chrome.permissions.contains(ALL_SITES))) {
+  // Firefox and Safari let users revoke <all_urls>: switching on without it would
+  // leave pages unmatched or unproxied.
+  if (__TARGET__ !== 'chrome' && !(await chrome.permissions.contains(ALL_SITES))) {
     return { success: false, error: 'Allow Nomada to access all sites first' };
   }
   const data = await readData();
@@ -165,7 +181,26 @@ async function profilesChanged(): Promise<ActionResult> {
   return refreshProxyPlace(true);
 }
 
+async function checkSafariTunnel(): Promise<void> {
+  const data = await readData();
+  if (!activeProfileOf(data)) return;
+  const status = await getSafariProxyStatus();
+  const { disconnected, failed, nextErrorCount } = reconcileSafariStatus(status, lastSafariErrorCount);
+  lastSafariErrorCount = nextErrorCount;
+  if (disconnected) {
+    await commit(withDirect);
+    void refreshRealPlace();
+    return;
+  }
+  if (failed && data.failover?.enabled) {
+    void failover.onFailure();
+  }
+}
+
 async function getState(): Promise<BgState> {
+  if (__TARGET__ === 'safari') {
+    await checkSafariTunnel();
+  }
   const data = await readData();
   const nameOf = (id: string) => data.profiles.find(p => p.id === id)?.name ?? '';
   const { moved } = data.failover ?? {};
@@ -198,6 +233,10 @@ if (__TARGET__ === 'firefox') {
     const { proxyInfo } = d as typeof d & { proxyInfo?: unknown };
     if (proxyInfo && isProxyFailure(d.error)) void failover.onFailure();
   }, { urls: ['<all_urls>'] });
+} else if (__TARGET__ === 'safari') {
+  chrome.alarms.onAlarm.addListener(alarm => {
+    if (alarm.name === SAFARI_POLL_ALARM) void checkSafariTunnel();
+  });
 } else {
   chrome.proxy.onProxyError.addListener(details => {
     noteProxyError(details.error);
@@ -216,7 +255,7 @@ async function reconcile(): Promise<void> {
   else await refreshRealPlace();
 }
 chrome.runtime.onStartup.addListener(() => { void reconcile(); });
-if (__TARGET__ === 'firefox') {
+if (__TARGET__ !== 'chrome') {
   chrome.permissions.onRemoved.addListener(removed => { if (removed.origins?.length) void disable(); });
 }
 chrome.runtime.onInstalled.addListener(() => { void reconcile(); });
@@ -230,8 +269,10 @@ void refreshIcon();
 // means the credentials were rejected; answering again would loop forever.
 const answeredAuth = new Set<string>();
 const forgetAuth = (d: { requestId: string }) => { answeredAuth.delete(d.requestId); };
-chrome.webRequest.onCompleted.addListener(forgetAuth, { urls: ['<all_urls>'] });
-chrome.webRequest.onErrorOccurred.addListener(forgetAuth, { urls: ['<all_urls>'] });
+if (__TARGET__ !== 'safari') {
+  chrome.webRequest.onCompleted.addListener(forgetAuth, { urls: ['<all_urls>'] });
+  chrome.webRequest.onErrorOccurred.addListener(forgetAuth, { urls: ['<all_urls>'] });
+}
 
 async function answerAuth(details: chrome.webRequest.WebAuthenticationChallengeDetails): Promise<chrome.webRequest.BlockingResponse> {
   if (!details.isProxy) return {};
@@ -257,7 +298,7 @@ if (__TARGET__ === 'firefox') {
     { urls: ['<all_urls>'] },
     ['blocking'],
   );
-} else {
+} else if (__TARGET__ === 'chrome') {
   chrome.webRequest.onAuthRequired.addListener(
     (details, callback) => { answerAuth(details).then(callback, () => callback!({})); },
     { urls: ['<all_urls>'] },

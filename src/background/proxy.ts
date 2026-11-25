@@ -1,6 +1,7 @@
 import type { ActionResult, ProxyConfig, ProxyProfile, WooPortalData } from '../types';
 import { activeProfileOf } from '../lib/state';
 import { setFirefoxRoute } from './firefox-proxy';
+import { applySafariProxy } from './safari-proxy';
 
 /** A PAC route to one proxy server, e.g. `PROXY host:port`. */
 export function pacRoute(type: Exclude<ProxyConfig['type'], 'pac'>, host: string, port: number): string {
@@ -68,17 +69,28 @@ export function buildProxyConfig(profile: ProxyProfile): chrome.proxy.ProxyConfi
 export async function applyProxy(data: WooPortalData): Promise<ActionResult> {
   const profile = activeProfileOf(data);
   try {
-    if (__TARGET__ === 'firefox') {
-      // Firefox asks proxy.onRequest about every request (firefox-proxy.ts).
-      if (profile?.config.type === 'pac') throw new Error("Firefox can't use PAC-script proxies — pick HTTP, HTTPS or SOCKS5");
-      if (profile) checkServer(profile.config);
-      setFirefoxRoute(profile);
-    } else if (profile) {
-      await chrome.proxy.settings.set({ value: buildProxyConfig(profile), scope: 'regular' });
+    if (__TARGET__ === 'safari') {
+      if (profile) {
+        if (profile.config.type === 'pac') {
+          if (!toPacUrl(profile.config.pacUrl)) throw new Error('Invalid PAC URL');
+        } else {
+          checkServer(profile.config);
+        }
+      }
+      return await applySafariProxy(profile ?? null, { blockAll: !!data.failover?.exhausted });
     } else {
-      await chrome.proxy.settings.clear({ scope: 'regular' });
+      if (__TARGET__ === 'firefox') {
+        // Firefox asks proxy.onRequest about every request (firefox-proxy.ts).
+        if (profile?.config.type === 'pac') throw new Error("Firefox can't use PAC-script proxies — pick HTTP, HTTPS or SOCKS5");
+        if (profile) checkServer(profile.config);
+        setFirefoxRoute(profile);
+      } else if (profile) {
+        await chrome.proxy.settings.set({ value: buildProxyConfig(profile), scope: 'regular' });
+      } else {
+        await chrome.proxy.settings.clear({ scope: 'regular' });
+      }
+      await applyWebRtcPolicy(!!profile);
     }
-    await applyWebRtcPolicy(!!profile);
     return { success: true };
   } catch (e) {
     return { success: false, error: (e as Error).message };
