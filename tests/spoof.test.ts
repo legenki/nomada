@@ -63,9 +63,9 @@ describe('install and dispatchEvent isolation', () => {
       Navigator: { prototype: {} },
     } as unknown as Window & typeof globalThis;
 
+    const keys = Reflect.ownKeys(fakeWin);
     install(fakeWin);
-    const winObj = fakeWin as unknown as Record<string, unknown>;
-    expect(winObj.__nomada_installed__).toBe(true);
+    expect(Reflect.ownKeys(fakeWin)).toEqual(keys); // nothing a page could recognise Nomada by
 
     const target = new FakeEventTarget();
     const blocked = target.dispatchEvent({ type: CONFIG_EVENT });
@@ -77,6 +77,8 @@ describe('install and dispatchEvent isolation', () => {
     expect(nativeDispatched).toBe(true);
 
     // Second call on already installed window is a no-op
+    const { Date: patchedDate } = fakeWin;
     install(fakeWin);
+    expect(fakeWin.Date).toBe(patchedDate);
   });
 });

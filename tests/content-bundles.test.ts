@@ -24,7 +24,11 @@ const PAGE = `
   globalThis.navigator = new Navigator();
   globalThis.CustomEvent = class CustomEvent {};
   globalThis.listeners = [];
-  globalThis.addEventListener = type => { listeners.push(type); };
+  globalThis.configure = [];
+  globalThis.addEventListener = (type, fn) => {
+    listeners.push(type);
+    if (type === 'nomada:config') configure.push(detail => fn({ detail, stopImmediatePropagation() {} }));
+  };
   globalThis.dispatchEvent = () => true;
   globalThis.localStorage = { getItem: () => null };
   globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
@@ -46,17 +50,49 @@ function newGlobals(code: string): { added: PropertyKey[]; listeners: string[] }
 }
 
 describe.each([
-  // __nomada_installed__ is deliberate: it keeps a parent page's copy and an iframe's own copy from both patching it.
-  { mode: 'spoof-main', ran: 'nomada:config', allowed: ['__nomada_installed__'] },
-  { mode: 'spoof-bridge', ran: 'storage.get', allowed: [] },
-  { mode: 'theme', ran: 'storage', allowed: [] },
-])('$mode bundle', ({ mode, ran, allowed }) => {
+  { mode: 'spoof-main', ran: 'nomada:config' },
+  { mode: 'spoof-bridge', ran: 'storage.get' },
+  { mode: 'theme', ran: 'storage' },
+])('$mode bundle', ({ mode, ran }) => {
   it('leaves no global behind', async () => {
     const code = await bundle(mode);
     const { added, listeners } = newGlobals(code);
     expect(listeners).toContain(ran); // it did run
-    expect(added).toEqual(allowed);
+    expect(added).toEqual([]);
     // A top-level const, let or class isn't on window, but other scripts see it all the same.
     expect(parseAst(code).body.map(node => node.type)).toEqual(['ExpressionStatement']);
+  });
+});
+
+// An iframe can be patched twice: by its own copy of the script and by the parent page's.
+describe('two copies of spoof-main in one window', () => {
+  const NZ = JSON.stringify({ timezone: 'Pacific/Auckland', locale: 'en-NZ', languages: ['en-NZ', 'en'], lat: -36.8, lon: 174.7 });
+  const VALUES = `JSON.stringify([
+    Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.language, navigator.languages,
+    new Date(2026, 0, 15, 12).getTime(), Date.parse('2026-01-15T12:00:00'), new Date('Jan 15, 2026 12:00').getTime(),
+    new Date(1768431600000).toString(), new Date(1768431600000).toLocaleString(), new Date(1768431600000).getTimezoneOffset(),
+    new Date(new Date(1768431600000).setHours(5)).toISOString(), (1234.5).toLocaleString(),
+    String(Date), String(Intl.DateTimeFormat), String(Date.prototype.getHours), String(Function.prototype.toString),
+    new Date() instanceof Date, new Date().constructor === Date,
+  ])`;
+
+  /** What the page sees once each copy, in order of installation, has got its config. */
+  function valuesWith(code: string, configs: string[]): string {
+    const context = createContext({});
+    runInContext(PAGE, context);
+    for (const _ of configs) runInContext(code, context);
+    configs.forEach((c, i) => context.configure[i](c));
+    return runInContext(VALUES, context) as string;
+  }
+
+  it('show the page the same values as one copy does', async () => {
+    const code = await bundle('spoof-main');
+    const one = valuesWith(code, [NZ]);
+    expect(one).toContain('Pacific/Auckland');
+    expect(valuesWith(code, [NZ, NZ])).toBe(one);
+    // The copies get their config separately, so one can be waiting for it.
+    expect(valuesWith(code, [NZ, ''])).toBe(one);
+    expect(valuesWith(code, ['', NZ])).toBe(one);
+    expect(valuesWith(code, ['', ''])).toBe(valuesWith(code, ['']));
   });
 });

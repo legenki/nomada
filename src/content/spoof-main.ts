@@ -6,7 +6,6 @@ import type { SpoofConfig } from '../types';
 import { createTz } from './tz';
 
 export const CONFIG_EVENT = 'nomada:config';
-const INSTALLED_KEY = '__nomada_installed__';
 
 let cfg: SpoofConfig | null = null;
 let frozenLanguages: readonly string[] | null = null;
@@ -88,13 +87,9 @@ export function applyConfig(newCfg: SpoofConfig | null): void {
 }
 
 export function install(win: Window & typeof globalThis): void {
-  const winObj = win as unknown as Record<string, unknown>;
-  if (winObj[INSTALLED_KEY] || installed.has(win)) return;
-  try {
-    Object.defineProperty(win, INSTALLED_KEY, { value: true, configurable: false, enumerable: false, writable: false });
-  } catch {
-    // Sealed window
-  }
+  // Per copy of this script: an iframe may also be patched by its own copy, which is
+  // harmless, while a mark on the window would show pages that Nomada is there.
+  if (installed.has(win)) return;
   installed.add(win);
 
   // Capture originals before anything in this window is patched.
