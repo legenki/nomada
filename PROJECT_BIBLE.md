@@ -27,6 +27,7 @@ Nomada — расширение Chrome (Manifest V3) на TypeScript + Vite. О�
   - `icon.ts` — иконка и badge.
 - `/src/content/` — скрипты страниц (регистрируются только пока Nomada включена).
   - `spoof-main.ts` (мир MAIN, document_start, все фреймы) — подменяет `Date`, `Intl`, `toLocale*`, `navigator.language(s)`, геолокацию; патчит iframe того же origin при доступе к `contentWindow`.
+  - `spoof-main-entry.ts` — точка сборки `spoof-main.js`: без экспортов, иначе бандл оставит их странице в глобале `spoof_main` (следит `tests/content-bundles.test.ts`).
   - `spoof-bridge.ts` (изолированный мир) — читает конфиг из `storage.session` и передаёт его странице событием; при изменении конфига обновляет открытые вкладки без перезагрузки.
   - `tz.ts` — математика таймзон на оригинальных `Date`/`Intl` (покрыта тестами).
 - `/src/popup/` — попап: свитч, точечный глобус (`globe.ts`) с дугой «реальное место → прокси», место/время/язык/IP, выбор прокси.

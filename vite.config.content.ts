@@ -7,7 +7,7 @@ import { define, outDir } from './vite.target';
 //   vite build -c vite.config.content.ts --mode spoof-bridge
 // theme.js is built the same way: it runs as a classic script before the page paints.
 const entries: Record<string, string> = {
-  'spoof-main': 'src/content/spoof-main.ts',
+  'spoof-main': 'src/content/spoof-main-entry.ts',
   'spoof-bridge': 'src/content/spoof-bridge.ts',
   theme: 'src/lib/theme-boot.ts',
 };
@@ -24,5 +24,8 @@ export default defineConfig(({ mode }) => ({
       name: mode.replace(/-/g, '_'),
       fileName: () => `${mode}.js`,
     },
+    // Fail the build if an entry exports anything: the IIFE would be assigned to
+    // a global named `name`, and spoof-main.js shares its globals with the page.
+    rollupOptions: { output: { exports: 'none' } },
   },
 }));
