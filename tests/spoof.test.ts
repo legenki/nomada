@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { withLocale, withRelayOnly, normalizeYear, install } from '../src/content/spoof-main';
+import { localesFor, withRelayOnly, normalizeYear, install } from '../src/content/spoof-main';
 import type { SpoofConfig } from '../src/types';
 
 const config: SpoofConfig = {
@@ -28,7 +28,9 @@ describe('withRelayOnly', () => {
   });
 });
 
-describe('withLocale', () => {
+describe('localesFor', () => {
+  const withLocale = localesFor(Intl.NumberFormat);
+
   it('returns untouched locales when config is null', () => {
     expect(withLocale(undefined, null)).toBeUndefined();
     expect(withLocale([], null)).toEqual([]);
@@ -38,8 +40,8 @@ describe('withLocale', () => {
     expect(withLocale(undefined, config)).toBe('es-AR');
   });
 
-  it('replaces empty array with [config.locale] so Intl does not leak system locale', () => {
-    expect(withLocale([], config)).toEqual(['es-AR']);
+  it('replaces an empty list too, so Intl does not leak system locale', () => {
+    expect(withLocale([], config)).toBe('es-AR');
   });
 
   it('preserves explicitly specified non-empty locales', () => {
