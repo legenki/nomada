@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
+import { PLACE_FILES } from './src/lib/place-files';
 import { define, outDir } from './vite.target';
 
 // Content scripts can't be ES modules, so each is its own IIFE bundle:
@@ -15,6 +16,12 @@ const entries: Record<string, string> = {
 export default defineConfig(({ mode }) => ({
   publicDir: false,
   define,
+  plugins: mode === 'spoof-bridge' ? [{
+    name: 'place-files', // run before spoof-bridge.js, to tell it the place
+    generateBundle() {
+      for (const [fileName, source] of Object.entries(PLACE_FILES)) this.emitFile({ type: 'asset', fileName, source });
+    },
+  }] : [],
   build: {
     outDir,
     emptyOutDir: false,

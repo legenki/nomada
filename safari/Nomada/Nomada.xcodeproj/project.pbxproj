@@ -13,6 +13,7 @@
 		15DB627D84B2FD324C88731C /* popup.css in Resources */ = {isa = PBXBuildFile; fileRef = E66145CD103F52204A6C058E /* popup.css */; };
 		15FA0E941D91E2AB745488F0 /* NomadaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 962C466F5A0C8FE0557BC006 /* NomadaCore */; };
 		161A3402D823DEBEF02A868E /* options.js in Resources */ = {isa = PBXBuildFile; fileRef = 856C51838762A34D4904E29B /* options.js */; };
+		2848A3D701C54BFBE20964F8 /* place in Resources */ = {isa = PBXBuildFile; fileRef = 09B35E55582BC6E79333835C /* place */; };
 		2A919D29E738E9B44432AD09 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 65C96DB3535A244004612F20 /* popup.js */; };
 		2A9216682D742F3B1C8D76B1 /* theme.js in Resources */ = {isa = PBXBuildFile; fileRef = 853B39A442DAA6AF6C382D1F /* theme.js */; };
 		2C556104355FB418910DE504 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71403024DBB29ECA24316CC /* SafariWebExtensionHandler.swift */; };
@@ -22,6 +23,7 @@
 		48328A8550386A164D78E6CD /* fonts in Resources */ = {isa = PBXBuildFile; fileRef = A2AA67823F430C1D3A07CAA5 /* fonts */; };
 		48D7766A358D0AB8D4D0B632 /* NomadaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AA9151BC996A8D9D39ED1FA /* NomadaApp.swift */; };
 		5828FFBAE60AD7093C2C82C9 /* spoof-main.js in Resources */ = {isa = PBXBuildFile; fileRef = D1CDC8D05B2E8637C3BD5284 /* spoof-main.js */; };
+		5AF80094F0D3F07A889EFE6C /* place in Resources */ = {isa = PBXBuildFile; fileRef = 09B35E55582BC6E79333835C /* place */; };
 		5F7813F90F923B017196A038 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC1850F25CDF60228202E236 /* Assets.xcassets */; };
 		61A1B249CEDEDABE274283EB /* Nomada Extension (iOS).appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2D620F94A27709AFA077B097 /* Nomada Extension (iOS).appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		61B34971F93899F9E7D781F9 /* spoof-main.js in Resources */ = {isa = PBXBuildFile; fileRef = D1CDC8D05B2E8637C3BD5284 /* spoof-main.js */; };
@@ -116,6 +118,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		09B35E55582BC6E79333835C /* place */ = {isa = PBXFileReference; lastKnownFileType = folder; name = place; path = "Shared (Extension)/Resources/place"; sourceTree = SOURCE_ROOT; };
 		0A35BFF8058BE10F3CA04284 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
 		0EDE45380765DBF50AC4A857 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = popup.html; sourceTree = "<group>"; };
 		13C32815E9C09B69488A8417 /* Nomada Tunnel (iOS).appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "Nomada Tunnel (iOS).appex"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -285,6 +288,7 @@
 				1AE1649A93274DA8B5A0A888 /* options.css */,
 				2BE20B70CC04EEC9F07F11DE /* options.html */,
 				856C51838762A34D4904E29B /* options.js */,
+				09B35E55582BC6E79333835C /* place */,
 				E66145CD103F52204A6C058E /* popup.css */,
 				0EDE45380765DBF50AC4A857 /* popup.html */,
 				65C96DB3535A244004612F20 /* popup.js */,
@@ -499,6 +503,7 @@
 				8447543DB87F3BC511730699 /* options.css in Resources */,
 				1533BDFD5E1ABCDB3F51D377 /* options.html in Resources */,
 				0EB8C12552BBADB4950E3DA1 /* options.js in Resources */,
+				5AF80094F0D3F07A889EFE6C /* place in Resources */,
 				15DB627D84B2FD324C88731C /* popup.css in Resources */,
 				990B4C03FF71D4E7A14FBC43 /* popup.html in Resources */,
 				2A919D29E738E9B44432AD09 /* popup.js in Resources */,
@@ -528,6 +533,7 @@
 				899496EFA63B670519A86009 /* options.css in Resources */,
 				A5C0EE206BF56ACD14878CE1 /* options.html in Resources */,
 				161A3402D823DEBEF02A868E /* options.js in Resources */,
+				2848A3D701C54BFBE20964F8 /* place in Resources */,
 				BB675D5CD9F94174A23E2D15 /* popup.css in Resources */,
 				64A12D031F9E5AEB06F480E7 /* popup.html in Resources */,
 				730A7136F89CAC5FB39B56F3 /* popup.js in Resources */,

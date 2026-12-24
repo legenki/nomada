@@ -59,11 +59,16 @@ targets:
           - "fonts/**"
           - "icons"
           - "fonts"
+          - "place/**"
+          - "place"
         buildPhase: resources
       - path: Shared (Extension)/Resources/icons
         type: folder
         buildPhase: resources
       - path: Shared (Extension)/Resources/fonts
+        type: folder
+        buildPhase: resources
+      - path: Shared (Extension)/Resources/place
         type: folder
         buildPhase: resources
     info:
@@ -144,11 +149,16 @@ targets:
           - "fonts/**"
           - "icons"
           - "fonts"
+          - "place/**"
+          - "place"
         buildPhase: resources
       - path: Shared (Extension)/Resources/icons
         type: folder
         buildPhase: resources
       - path: Shared (Extension)/Resources/fonts
+        type: folder
+        buildPhase: resources
+      - path: Shared (Extension)/Resources/place
         type: folder
         buildPhase: resources
     info:

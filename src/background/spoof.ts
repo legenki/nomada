@@ -1,5 +1,6 @@
 import type { SpoofConfig } from '../types';
 import { acceptLanguageFor } from '../lib/country-locales';
+import { placeFiles } from '../lib/place-files';
 
 // Shared with src/content/spoof-bridge.ts.
 const CONFIG_KEY = 'nomadaSpoof';
@@ -8,10 +9,11 @@ const CONFIG_KEY = 'nomadaSpoof';
 // across versions, so both use local storage (cleared when spoofing stops).
 const configArea = () => (__TARGET__ === 'chrome' ? chrome.storage.session : chrome.storage.local);
 const ACCEPT_LANGUAGE_RULE = 1;
-const SCRIPTS: chrome.scripting.RegisteredContentScript[] = [
-  // Order matters: the page-world script must be listening before the bridge speaks.
-  { id: 'nomada-main', js: ['spoof-main.js'], world: 'MAIN' },
-  { id: 'nomada-bridge', js: ['spoof-bridge.js'], world: 'ISOLATED' },
+// Order matters: the page-world script must be listening before the bridge speaks.
+// Chrome runs scripts registered together in order of id, and an updated one last.
+const scriptsFor = (config: SpoofConfig) => [
+  { id: 'nomada-1-main', js: ['spoof-main.js'], world: 'MAIN' },
+  { id: 'nomada-2-bridge', js: [...placeFiles(config), 'spoof-bridge.js'], world: 'ISOLATED' },
 ].map(s => ({
   ...s,
   matches: ['<all_urls>'],
@@ -40,7 +42,7 @@ export async function applySpoof(config: SpoofConfig | null): Promise<void> {
   if (__TARGET__ === 'chrome') {
     await chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
   }
-  const registered = await chrome.scripting.getRegisteredContentScripts({ ids: SCRIPTS.map(s => s.id) });
+  const registered = await chrome.scripting.getRegisteredContentScripts();
 
   if (!config) {
     if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: registered.map(s => s.id) });
@@ -68,8 +70,11 @@ export async function applySpoof(config: SpoofConfig | null): Promise<void> {
       condition: { resourceTypes: ALL_RESOURCE_TYPES },
     }],
   });
-  if (registered.length !== SCRIPTS.length) {
+  const [main, bridge] = scriptsFor(config);
+  if (registered.length === 2 && registered.some(s => s.id === bridge.id)) {
+    await chrome.scripting.updateContentScripts([bridge]); // the place may have changed
+  } else {
     if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: registered.map(s => s.id) });
-    await chrome.scripting.registerContentScripts(SCRIPTS);
+    await chrome.scripting.registerContentScripts([main, bridge]);
   }
 }
