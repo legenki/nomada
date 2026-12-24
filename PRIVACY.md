@@ -1,11 +1,11 @@
 # Privacy Policy — Nomada
 
-_Last updated: 2026-10-30_
+_Last updated: 2026-12-25_
 
-Nomada ("the extension") is a browser extension for Chrome and Firefox that
-routes your browser through a proxy you configure and matches your browser's
-reported geolocation, timezone and language to that proxy's location. This
-policy explains what data the extension handles and how.
+Nomada ("the extension") is a browser extension for Chrome, Firefox and Safari
+that routes your browser through a proxy you configure and matches your browser's
+reported geolocation, timezone and language to that proxy's location. In Safari
+it comes inside a Mac app of the same name, and this policy covers both.
 
 ## Summary
 
@@ -24,13 +24,17 @@ described under "Network requests" below:
 - The last looked-up location of your own IP and of the proxy's exit IP
   (city, country, coordinates, timezone, IP address), so the popup can show them
 
+In Safari, while Nomada is on, the settings of the proxy in use (with its username
+and password, if it has them) are also kept in storage that only the Nomada app,
+its extension and its tunnel can read. They are removed when you turn Nomada off.
+
 Proxy credentials are stored locally only so the extension can authenticate to
 the proxy you configured. They are sent only to that proxy server, by your own
-browser, as part of normal proxy authentication.
+browser (in Safari, by the Nomada app), as part of normal proxy authentication.
 
 While Nomada is on, the proxy's timezone, language and coordinates are also kept
 where pages can be shown them — the browser's session storage in Chrome, its
-local storage in Firefox. They are removed when Nomada is turned off (and, in
+local storage in Firefox and Safari. They are removed when Nomada is turned off (and, in
 Chrome, when the browser closes).
 
 ## Network requests
@@ -52,8 +56,8 @@ Nomada sends nothing in these requests beyond what any HTTP request carries
 (the IP the request comes from, as seen by ipwho.is). See ipwho.is's own privacy
 terms for how they handle it.
 
-The settings page also downloads the list of public proxies from GitHub
-(`raw.githubusercontent.com`, at most every 3 hours, or when you refresh it).
+In Chrome and Firefox, the settings page also downloads a list of public proxies
+from GitHub (`raw.githubusercontent.com`, at most every 3 hours, or when you refresh it).
 Nothing about you is sent with that request beyond what any download carries.
 
 **Public proxies** in that list are run by third parties, not by Nomada. If you
@@ -62,6 +66,17 @@ can see which sites you visit and read or change anything not sent over HTTPS.
 Don't use public proxies to sign in, pay, or send anything private.
 
 No other analytics, telemetry, or tracking requests are made by the extension.
+
+## The tunnel in Safari
+
+Safari extensions can't set a proxy, so the Mac app adds a VPN configuration. It
+isn't a VPN service: the tunnel starts and ends on your own Mac, and all it does is
+hand web traffic to the proxy you picked. While Nomada is on, that applies to web
+traffic from every app on the Mac, not only Safari.
+
+Nomada doesn't look into that traffic and keeps no record of the sites you visit.
+There is no Nomada server for it to pass through. Whoever runs the proxy you chose
+can see which sites you visit, and read or change anything not sent over HTTPS.
 
 ## Permissions
 
@@ -81,10 +96,23 @@ Nomada requests browser permissions only to provide its features:
 - **host access to all sites** — the proxy's location, timezone and language
   must apply to every site you visit
 
+In Safari, **proxy**, **privacy** and **webRequest** are replaced by:
+
+- **nativeMessaging** — pass the proxy you picked from the extension to the Nomada app
+- **alarms** — check now and then that the proxy still answers
+- **VPN configuration** — run the tunnel described above
+
 ## Data sharing
 
-We do not share, sell, or rent your data. We do not have servers that receive
-your data.
+We do not sell, use, or disclose your data to third parties for any purpose, and we
+have no servers that receive it. The one outside service Nomada contacts for you is
+the IP lookup described above.
+
+## Deleting your data
+
+Delete a proxy on the settings page to remove its details. Removing the extension
+removes everything it saved. In Safari, also delete the Nomada app, and remove the
+"Nomada" VPN configuration in System Settings → VPN.
 
 ## Children
 

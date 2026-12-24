@@ -82,6 +82,26 @@ the settings page downloads.
 
 `npm test` runs the unit tests (Vitest).
 
+## Releasing to the Mac App Store
+
+Texts, App Privacy answers and notes for the reviewer: `APP_STORE_LISTING.md`. Raise
+`CURRENT_PROJECT_VERSION` in `safari/Nomada/project.yml` for every upload, then:
+
+```sh
+npm run build:safari && npm run generate:safari
+xcodebuild -project safari/Nomada/Nomada.xcodeproj -scheme "Nomada (macOS)" \
+  -configuration Release -destination 'generic/platform=macOS' \
+  -archivePath /tmp/Nomada.xcarchive archive
+xcodebuild -exportArchive -archivePath /tmp/Nomada.xcarchive \
+  -exportOptionsPlist safari/Config/ExportOptions.plist \
+  -exportPath /tmp/nomada-export -allowProvisioningUpdates
+```
+
+The last step signs for the store: it needs an Apple Distribution and a Mac Installer
+Distribution certificate, and `-allowProvisioningUpdates` lets Xcode create them. Upload
+the `.pkg` with Apple's Transporter app. Afterwards remove the archive's copy of the app
+with `lsregister -u`, as above.
+
 ## Releasing
 
 1. Bump the version in `manifest.json`, `manifest.firefox.json`,
