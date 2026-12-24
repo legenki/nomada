@@ -7,6 +7,7 @@ import SafariServices
 struct ContentView: View {
     private let controller = TunnelController()
     @State private var vpnConfigured = false
+    @State private var running = false
     @State private var vpnError: String?
     @State private var working = false
     #if os(macOS)
@@ -14,11 +15,20 @@ struct ContentView: View {
     #endif
 
     var body: some View {
+        #if os(macOS)
+        content.frame(width: 440)
+        #else
+        ScrollView { content }
+        #endif
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 12) {
-                Image(systemName: "globe.europe.africa.fill")
-                    .font(.system(size: 32))
-                    .foregroundStyle(.green)
+                Image("LargeIcon")
+                    .renderingMode(.template) // the artwork is dark: invisible in dark mode as it is
+                    .resizable()
+                    .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Nomada")
                         .font(.title2.bold())
@@ -30,15 +40,31 @@ struct ContentView: View {
 
             Divider()
 
+            if running {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Nomada is on", systemImage: "checkmark.shield.fill")
+                        .font(.headline)
+                        .foregroundStyle(.green)
+                    Text("Web traffic goes through the proxy you picked in Safari.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Button("Turn off") {
+                        Task { await turnOff() }
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(working)
+                }
+            }
+
             VStack(alignment: .leading, spacing: 10) {
                 Label(
-                    vpnConfigured ? "VPN Proxy Configuration Ready" : "Step 1: Allow VPN Configuration",
+                    vpnConfigured ? "VPN configuration is ready" : "Allow the VPN configuration",
                     systemImage: vpnConfigured ? "checkmark.circle.fill" : "1.circle.fill"
                 )
                 .font(.headline)
                 .foregroundStyle(vpnConfigured ? .green : .primary)
 
-                Text("Safari requires a local VPN tunnel to route traffic through your HTTP, HTTPS, or SOCKS5 proxies.")
+                Text("Safari extensions can't set a proxy themselves, so Nomada runs a small tunnel on this device. While it is on, the proxy applies to web traffic from all apps, not only Safari.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
@@ -48,7 +74,7 @@ struct ContentView: View {
                     if working {
                         ProgressView().controlSize(.small)
                     } else {
-                        Text(vpnConfigured ? "Re-verify VPN Configuration" : "Enable VPN Configuration")
+                        Text(vpnConfigured ? "Set up again" : "Allow")
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -62,7 +88,7 @@ struct ContentView: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Label("Step 2: Enable Nomada in Safari", systemImage: "2.circle.fill")
+                Label("Turn Nomada on in Safari", systemImage: "2.circle.fill")
                     .font(.headline)
 
                 #if os(macOS)
@@ -70,23 +96,28 @@ struct ContentView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
-                Button("Open Safari Extensions Settings") {
+                Button("Open Safari settings") {
                     SFSafariApplication.showPreferencesForExtension(withIdentifier: "com.legenki.nomada.extension") { _ in }
                 }
                 .buttonStyle(.bordered)
                 #else
-                Text("Open Settings → Safari → Extensions → Nomada, enable the extension, and allow access to All Websites.")
+                Text("Open Settings → Apps → Safari → Extensions → Nomada, turn it on and allow it on all websites.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 #endif
             }
+
+            Text("Nomada has no servers and collects no data. Traffic goes only to the proxy you choose; ipwho.is is asked where it exits.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(24)
-        #if os(macOS)
-        .frame(width: 440)
-        #endif
         .task {
-            await refreshStatus()
+            while !Task.isCancelled {
+                if !working { await refreshStatus() }
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+            }
         }
     }
 
@@ -105,10 +136,19 @@ struct ContentView: View {
 
     private func refreshStatus() async {
         vpnConfigured = await controller.hasVPNConfiguration()
+        running = await controller.isRunning()
         #if os(macOS)
         let state = try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: "com.legenki.nomada.extension")
         extensionEnabled = state?.isEnabled
         #endif
+    }
+
+    private func turnOff() async {
+        working = true
+        defer { working = false }
+        let result = await controller.disable()
+        vpnError = result.error
+        running = await controller.isRunning()
     }
 
     private func setupVPN() async {

@@ -54,4 +54,16 @@ describe('refreshIcon', () => {
     expect(iconPath()).toBe('icons/icon-inactive-16.png');
     expect(setBadgeText).toHaveBeenLastCalledWith({ text: '' });
   });
+
+  it('works in Safari, which has no setBadgeTextColor', async () => {
+    const { setBadgeTextColor } = chrome.action;
+    (chrome.action as { setBadgeTextColor?: unknown }).setBadgeTextColor = undefined;
+    try {
+      stored = data(true, '');
+      await expect(refreshIcon()).resolves.toBeUndefined();
+      expect(setBadgeText).toHaveBeenCalledWith({ text: 'DE' });
+    } finally {
+      chrome.action.setBadgeTextColor = setBadgeTextColor;
+    }
+  });
 });

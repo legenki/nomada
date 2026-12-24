@@ -7,6 +7,7 @@ export type NativeMessenger = (msg: Record<string, unknown>) => Promise<Record<s
 
 export interface SafariProxyStatus {
   connected: boolean;
+  /** Proxy errors since the last time this was asked. */
   errorCount: number;
   lastError?: string;
 }
@@ -115,12 +116,40 @@ export async function getSafariProxyStatus(
   }
 }
 
-export function reconcileSafariStatus(
-  status: SafariProxyStatus | null,
-  lastErrorCount: number,
-): { disconnected: boolean; failed: boolean; nextErrorCount: number } {
-  if (!status) return { disconnected: false, failed: false, nextErrorCount: lastErrorCount };
-  if (!status.connected) return { disconnected: true, failed: false, nextErrorCount: 0 };
-  const failed = status.errorCount > lastErrorCount;
-  return { disconnected: false, failed, nextErrorCount: status.errorCount };
+export interface TunnelWatchDeps {
+  isOn(): Promise<boolean>;
+  status(): Promise<SafariProxyStatus | null>;
+  /** The tunnel was switched off outside Nomada (system settings, the Nomada app). */
+  onDown(): Promise<void>;
+  onErrors(): void;
+}
+
+/**
+ * Safari has no proxy events, so the tunnel is asked how it is doing. While Nomada
+ * itself changes the route (`during`) the tunnel may be down or starting: what it
+ * says then, and answers from before the change, mean nothing.
+ */
+export function createTunnelWatch(deps: TunnelWatchDeps) {
+  let changes = 0;
+  let changing = 0;
+  return {
+    async during<T>(change: () => Promise<T>): Promise<T> {
+      changes++;
+      changing++;
+      try {
+        return await change();
+      } finally {
+        changing--;
+      }
+    },
+
+    async check(): Promise<void> {
+      if (changing || !(await deps.isOn())) return;
+      const before = changes;
+      const status = changing ? null : await deps.status();
+      if (!status || changes !== before) return;
+      if (!status.connected) await deps.onDown();
+      else if (status.errorCount > 0) deps.onErrors();
+    },
+  };
 }

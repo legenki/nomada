@@ -22,13 +22,14 @@ const SCRIPTS: chrome.scripting.RegisteredContentScript[] = [
 } as chrome.scripting.RegisteredContentScript));
 
 // Every request type each browser knows (they differ, and an unknown one is an error).
+// Safari takes `object` and `csp_report` too, but either one silently disables the whole rule.
 const ALL_RESOURCE_TYPES = (__TARGET__ === 'firefox'
   ? ['main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'imageset', 'font', 'object', 'object_subrequest',
     'xmlhttprequest', 'xslt', 'ping', 'beacon', 'xml_dtd', 'media', 'websocket', 'csp_report', 'web_manifest',
     'speculative', 'json', 'other']
   : __TARGET__ === 'safari'
-    ? ['main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font', 'object',
-      'xmlhttprequest', 'ping', 'csp_report', 'media', 'websocket', 'other']
+    ? ['main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font',
+      'xmlhttprequest', 'ping', 'media', 'websocket', 'other']
     : Object.values(chrome.declarativeNetRequest.ResourceType)) as chrome.declarativeNetRequest.ResourceType[];
 
 /**

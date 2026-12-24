@@ -167,7 +167,7 @@ final class ProxyRelayTests: XCTestCase {
         try await NWConnectionIO.send(client, data: Data("CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n".utf8))
         let (respHeader, _) = try await NWConnectionIO.receiveUntilHeaderEnd(client, queue: queue, timeout: 5)
         XCTAssertTrue(String(data: respHeader, encoding: .utf8)?.contains("502 Bad Gateway") == true)
-        XCTAssertEqual(store.status(connected: true).errorCount, 1)
+        XCTAssertEqual(store.takeStatus(connected: true).errorCount, 1)
     }
 
     func testBlacklistHostGoesDirect() async throws {

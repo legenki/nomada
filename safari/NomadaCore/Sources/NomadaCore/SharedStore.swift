@@ -56,9 +56,15 @@ public final class SharedStore: @unchecked Sendable {
         defaults.removeObject(forKey: Key.lastError)
     }
 
-    public func status(connected: Bool) -> TunnelStatusResponse {
+    /// The proxy errors since the last call: each one is reported once, so Safari can
+    /// stop the extension's worker at any time without it losing count.
+    public func takeStatus(connected: Bool) -> TunnelStatusResponse {
         lock.lock()
         defer { lock.unlock() }
+        defer {
+            defaults.set(0, forKey: Key.errorCount)
+            defaults.removeObject(forKey: Key.lastError)
+        }
         return TunnelStatusResponse(
             connected: connected,
             errorCount: defaults.integer(forKey: Key.errorCount),

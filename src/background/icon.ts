@@ -18,6 +18,7 @@ export async function refreshIcon(): Promise<void> {
     chrome.action.setIcon({ path: resolveIconPaths(on, null) }),
     chrome.action.setBadgeText({ text: badge }),
     chrome.action.setBadgeBackgroundColor({ color: blocked ? '#b42318' : '#1a7f37' }),
-    chrome.action.setBadgeTextColor({ color: '#ffffff' }),
+    // Missing in Safari, which picks the text colour itself.
+    chrome.action.setBadgeTextColor?.({ color: '#ffffff' }),
   ]);
 }

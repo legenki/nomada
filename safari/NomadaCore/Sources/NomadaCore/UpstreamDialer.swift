@@ -6,23 +6,39 @@ public enum UpstreamError: Error, Equatable, Sendable {
     case authRejected
     case unreachable(String)
     case protocolError(String)
+    /// The proxy works, but it couldn't get to this site.
+    case targetRefused(String)
     case timeout
+
+    var isProxyFault: Bool {
+        if case .targetRefused = self { return false }
+        return true
+    }
+}
+
+/// Lets only the first of several callbacks through.
+final class OnceFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+    func claim() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if done { return false }
+        done = true
+        return true
+    }
+}
+
+extension ProxyAuthPayload {
+    /// The header that logs in to an HTTP proxy, if there is a login.
+    var basicHeader: String? {
+        guard !username.isEmpty else { return nil }
+        return "Proxy-Authorization: Basic " + Data("\(username):\(password)".utf8).base64EncodedString()
+    }
 }
 
 /// Async stream helpers over `NWConnection` with explicit timeouts.
 public enum NWConnectionIO {
-    private final class OnceFlag: @unchecked Sendable {
-        private let lock = NSLock()
-        private var done = false
-        func claim() -> Bool {
-            lock.lock()
-            defer { lock.unlock() }
-            if done { return false }
-            done = true
-            return true
-        }
-    }
-
     public static func waitReady(_ connection: NWConnection, queue: DispatchQueue, timeout: TimeInterval) async throws {
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             let once = OnceFlag()
@@ -139,12 +155,13 @@ public enum NWConnectionIO {
 
     public static func receiveUntilHeaderEnd(
         _ connection: NWConnection,
+        startingWith initial: Data = Data(),
         maxBytes: Int = 65_536,
         queue: DispatchQueue,
         timeout: TimeInterval
     ) async throws -> (header: Data, overflow: Data) {
         let delimiter = Data([0x0D, 0x0A, 0x0D, 0x0A])
-        var buffer = Data()
+        var buffer = initial
         while buffer.count < maxBytes {
             if let range = buffer.range(of: delimiter) {
                 let header = Data(buffer[..<range.upperBound])
@@ -167,6 +184,21 @@ public enum UpstreamDialer {
         public let overflow: Data
     }
 
+    /// Nomada's own connections must not go through the proxy it has set in the system.
+    private static func open(_ host: String, _ port: NWEndpoint.Port, _ params: NWParameters) -> NWConnection {
+        params.preferNoProxies = true
+        return NWConnection(host: NWEndpoint.Host(host), port: port, using: params)
+    }
+
+    /// TLS to an address, with the certificate checked against the server's name.
+    private static func tls(for host: String) -> NWParameters {
+        let options = NWProtocolTLS.Options()
+        if !ProxyResolver.isAddress(host) {
+            sec_protocol_options_set_tls_server_name(options.securityProtocolOptions, host)
+        }
+        return NWParameters(tls: options)
+    }
+
     public static func connectDirect(
         host: String,
         port: UInt16,
@@ -176,9 +208,33 @@ public enum UpstreamDialer {
         guard let nwPort = NWEndpoint.Port(rawValue: port) else {
             throw UpstreamError.protocolError("Invalid port \(port)")
         }
-        let connection = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .tcp)
+        let connection = open(host, nwPort, .tcp)
         try await NWConnectionIO.waitReady(connection, queue: queue, timeout: timeout)
         return connection
+    }
+
+    /// A connection to the proxy server itself, before any request.
+    static func connectToProxy(
+        _ profile: ProxyProfilePayload, queue: DispatchQueue, timeout: TimeInterval
+    ) async throws -> NWConnection {
+        guard profile.port >= 1, profile.port <= 65_535,
+              let port = NWEndpoint.Port(rawValue: UInt16(profile.port)) else {
+            throw UpstreamError.protocolError("Invalid proxy port \(profile.port)")
+        }
+        let addresses = Array(await ProxyResolver.shared.addresses(of: profile.host).prefix(3))
+        var failure: Error = UpstreamError.unreachable("Can't find \(profile.host)")
+        for address in addresses {
+            let connection = open(address, port, profile.type == .https ? tls(for: profile.host) : .tcp)
+            do {
+                try await NWConnectionIO.waitReady(connection, queue: queue, timeout: timeout / Double(addresses.count))
+                return connection
+            } catch {
+                connection.cancel()
+                failure = error
+            }
+        }
+        ProxyResolver.shared.forget(profile.host)
+        throw failure
     }
 
     public static func connect(
@@ -188,14 +244,7 @@ public enum UpstreamDialer {
         queue: DispatchQueue = DispatchQueue(label: "com.legenki.nomada.dialer", qos: .userInitiated),
         timeout: TimeInterval = 8
     ) async throws -> DialResult {
-        guard profile.port >= 1, profile.port <= 65_535,
-              let proxyPort = NWEndpoint.Port(rawValue: UInt16(profile.port)) else {
-            throw UpstreamError.protocolError("Invalid proxy port \(profile.port)")
-        }
-
-        let params: NWParameters = profile.type == .https ? .tls : .tcp
-        let connection = NWConnection(host: NWEndpoint.Host(profile.host), port: proxyPort, using: params)
-        try await NWConnectionIO.waitReady(connection, queue: queue, timeout: timeout)
+        let connection = try await connectToProxy(profile, queue: queue, timeout: timeout)
 
         do {
             switch profile.type {
@@ -240,12 +289,9 @@ public enum UpstreamDialer {
         queue: DispatchQueue,
         timeout: TimeInterval
     ) async throws -> DialResult {
-        var req = "CONNECT \(targetHost):\(targetPort) HTTP/1.1\r\nHost: \(targetHost):\(targetPort)\r\n"
-        if !auth.username.isEmpty {
-            let token = Data("\(auth.username):\(auth.password)".utf8).base64EncodedString()
-            req += "Proxy-Authorization: Basic \(token)\r\n"
-        }
-        req += "\r\n"
+        let authority = targetHost.contains(":") ? "[\(targetHost)]:\(targetPort)" : "\(targetHost):\(targetPort)"
+        let lines = ["CONNECT \(authority) HTTP/1.1", "Host: \(authority)", auth.basicHeader].compactMap { $0 }
+        let req = lines.joined(separator: "\r\n") + "\r\n\r\n"
 
         try await NWConnectionIO.send(connection, data: Data(req.utf8))
         let (header, overflow) = try await NWConnectionIO.receiveUntilHeaderEnd(connection, queue: queue, timeout: timeout)
@@ -259,6 +305,9 @@ public enum UpstreamDialer {
         }
         if statusCode == 407 {
             throw auth.username.isEmpty ? UpstreamError.authRequired : UpstreamError.authRejected
+        }
+        if (502...504).contains(statusCode) {
+            throw UpstreamError.targetRefused("HTTP proxy returned \(statusCode)")
         }
         guard (200...299).contains(statusCode) else {
             throw UpstreamError.protocolError("HTTP proxy returned \(statusCode)")
@@ -306,19 +355,16 @@ public enum UpstreamDialer {
             throw UpstreamError.protocolError("Unsupported SOCKS5 auth method \(method)")
         }
 
-        let hostBytes = Array(targetHost.utf8)
-        guard hostBytes.count <= 255 else {
-            throw UpstreamError.protocolError("Target host too long")
-        }
-        var connectReq: [UInt8] = [0x05, 0x01, 0x00, 0x03, UInt8(hostBytes.count)]
-        connectReq.append(contentsOf: hostBytes)
-        connectReq.append(UInt8((targetPort >> 8) & 0xFF))
-        connectReq.append(UInt8(targetPort & 0xFF))
+        let connectReq: [UInt8] = try [0x05, 0x01, 0x00] + socksAddress(targetHost)
+            + [UInt8(targetPort >> 8), UInt8(targetPort & 0xFF)]
         try await NWConnectionIO.send(connection, data: Data(connectReq))
 
         let replyHeader = try await NWConnectionIO.receiveExact(connection, count: 4, queue: queue, timeout: timeout)
         guard replyHeader[0] == 0x05 else {
             throw UpstreamError.protocolError("Invalid SOCKS5 reply version")
+        }
+        if (0x03...0x06).contains(replyHeader[1]) { // network or host unreachable, refused, TTL expired
+            throw UpstreamError.targetRefused("SOCKS5 connect failed with code \(replyHeader[1])")
         }
         guard replyHeader[1] == 0x00 else {
             throw UpstreamError.unreachable("SOCKS5 connect failed with code \(replyHeader[1])")
@@ -335,5 +381,14 @@ public enum UpstreamDialer {
         default:
             throw UpstreamError.protocolError("Unknown SOCKS5 address type \(replyHeader[3])")
         }
+    }
+
+    /// Names go to the proxy as names (it resolves them); addresses as addresses.
+    private static func socksAddress(_ host: String) throws -> [UInt8] {
+        if host.split(separator: ".").count == 4, let v4 = IPv4Address(host) { return [0x01] + v4.rawValue }
+        if host.contains(":"), let v6 = IPv6Address(host) { return [0x04] + v6.rawValue }
+        let name = Array(host.utf8)
+        guard name.count <= 255 else { throw UpstreamError.protocolError("Target host too long") }
+        return [0x03, UInt8(name.count)] + name
     }
 }

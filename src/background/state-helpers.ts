@@ -33,3 +33,12 @@ export function spoofConfigOf(data: WooPortalData): SpoofConfig | null {
     lon: place.lon,
   };
 }
+
+/**
+ * Whether pages must be told something new. Being switched off always counts: after a
+ * switch to another proxy the stored state no longer holds the place pages still show,
+ * so comparing the two configs alone would miss it.
+ */
+export function spoofChanged(prev: WooPortalData, next: WooPortalData): boolean {
+  return prev.enabled !== next.enabled || JSON.stringify(spoofConfigOf(prev)) !== JSON.stringify(spoofConfigOf(next));
+}

@@ -77,6 +77,12 @@ export const withLocale = (locales: unknown, c: SpoofConfig | null = cfg): unkno
   return locales;
 };
 
+/** WebRTC settings that keep to relay servers, so a page can't learn the real IP from a STUN server. */
+export const withRelayOnly = (config: unknown, c: SpoofConfig | null = cfg): unknown => {
+  if (!c || (config !== undefined && config !== null && typeof config !== 'object')) return config;
+  return { ...(config as object | null | undefined), iceTransportPolicy: 'relay' };
+};
+
 /** ECMAScript ToIntegerOrInfinity mapping for 2-digit years. */
 export function normalizeYear(val: number): number {
   const y = Math.trunc(val);
@@ -282,6 +288,17 @@ export function install(win: Window & typeof globalThis): void {
           if (err.code === 1) (error as PositionErrorCallback | undefined)?.(err);
           else ok();
         }) as never, options as never);
+      });
+    }
+  }
+
+  // ── WebRTC: Safari has no browser setting for this (see applyWebRtcPolicy) ──
+  if (__TARGET__ === 'safari') {
+    proxyConstructor(win, 'RTCPeerConnection', ([config, ...rest]) => [withRelayOnly(config), ...rest]);
+    const PC = (win as unknown as Record<string, { prototype: object } | undefined>).RTCPeerConnection;
+    if (PC) {
+      replaceMethod(PC.prototype, 'setConfiguration', orig => function (this: unknown, config?: unknown) {
+        return orig.call(this as never, withRelayOnly(config) as never);
       });
     }
   }

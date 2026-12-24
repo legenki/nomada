@@ -22,3 +22,47 @@ describe('Safari manifest & capabilities', () => {
     expect(validateProfile('pac', '', 0, 'https://example.com/p.pac', '', true)).toBeNull();
   });
 });
+
+describe('Safari request rules', () => {
+  it("doesn't name `object` or `csp_report`: WebKit accepts such a rule and then never applies it", () => {
+    const source = readFileSync(resolve('src/background/spoof.ts'), 'utf8');
+    const list = /__TARGET__ === 'safari'\s*\? (\[[^\]]*\])/.exec(source)![1];
+    expect(list).toContain("'main_frame'");
+    expect(list).not.toMatch(/'(object|csp_report)'/);
+  });
+});
+
+describe('Safari popup', () => {
+  it('has a fixed width: Safari fits the window to it, so a relative one collapses', () => {
+    const body = /^body \{([^}]*)\}/m.exec(readFileSync(resolve('src/popup/style.css'), 'utf8'))![1].replace(/\/\*.*?\*\//gs, '');
+    expect(body).toContain('width: 340px');
+    expect(body).not.toMatch(/\d(vw|%)/);
+  });
+});
+
+describe('Safari Xcode project', () => {
+  const json = (file: string) => JSON.parse(readFileSync(resolve(file), 'utf8'));
+  const native = (file: string) => readFileSync(resolve('safari/Nomada', file), 'utf8');
+
+  it('has the same version as the extension', () => {
+    const { version } = json('manifest.json');
+    expect(json('manifest.safari.json').version).toBe(version);
+    expect(native('project.yml')).toContain(`MARKETING_VERSION: "${version}"`);
+    for (const plist of ['macOS (App)', 'macOS (Extension)', 'iOS (App)', 'iOS (Extension)', 'Shared (Tunnel)']) {
+      expect(native(`${plist}/Info.plist`)).toContain('<string>$(MARKETING_VERSION)</string>');
+    }
+  });
+
+  // Without these the project still builds, but the tunnel can't start.
+  it.each([
+    'iOS (App)/Nomada-iOS.entitlements',
+    'macOS (App)/Nomada-macOS.entitlements',
+    'macOS (Extension)/NomadaExtension-macOS.entitlements',
+    'Shared (Tunnel)/NomadaTunnel-macOS.entitlements',
+  ])('%s allows the tunnel and the shared store', file => {
+    const rights = native(file);
+    expect(rights).toContain('<string>packet-tunnel-provider</string>');
+    expect(rights).toContain('<string>group.com.legenki.nomada</string>');
+    if (file.includes('macOS')) expect(rights).toContain('<key>com.apple.security.app-sandbox</key>');
+  });
+});

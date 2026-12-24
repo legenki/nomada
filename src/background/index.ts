@@ -6,10 +6,10 @@ import { refreshIcon } from './icon';
 import { LOOKUP_HOST, lookupDirectPlace, lookupProxyPlace } from './places';
 import { answerProbeChallenge, detectProxyType, noteProxyError } from './detect';
 import { installFirefoxProxy } from './firefox-proxy';
-import { getSafariProxyStatus, reconcileSafariStatus } from './safari-proxy';
+import { createTunnelWatch, getSafariProxyStatus } from './safari-proxy';
 import { createFailover, failoverChain, isProxyFailure, withDirect, withFailoverSettings, withoutMoves } from './failover';
 import { activeProbe } from './probe-state';
-import { isFresh, spoofConfigOf, withProxyPlace } from './state-helpers';
+import { isFresh, spoofChanged, spoofConfigOf, withProxyPlace } from './state-helpers';
 import type { ActionResult, BgMessage, BgState, WooPortalData } from '../types';
 
 const OK: ActionResult = { success: true };
@@ -38,12 +38,23 @@ function whenIdle(): Promise<void> {
 
 
 const SAFARI_POLL_ALARM = 'nomada-safari-poll';
-let lastSafariErrorCount = 0;
+
+const safariTunnel = __TARGET__ === 'safari'
+  ? createTunnelWatch({
+    isOn: async () => !!activeProfileOf(await readData()),
+    status: () => getSafariProxyStatus(),
+    onDown: async () => {
+      await commit(withDirect);
+      void refreshRealPlace();
+    },
+    onErrors: () => { void failover.onFailure(); },
+  })
+  : null;
 
 interface Reapply { proxy?: boolean; spoof?: boolean }
 
 function commit(update: (d: WooPortalData) => WooPortalData, force: Reapply = {}): Promise<ActionResult> {
-  return serialize(async () => {
+  const run = async (): Promise<ActionResult> => {
     const prev = await readData();
     const next = update(prev);
     await writeData(next);
@@ -52,7 +63,8 @@ function commit(update: (d: WooPortalData) => WooPortalData, force: Reapply = {}
     if (
       force.proxy
       || activeProfileOf(prev)?.id !== activeProfileOf(next)?.id
-      || Boolean(prev.failover?.exhausted) !== Boolean(next.failover?.exhausted)
+      // Safari's tunnel does the blocking itself once every proxy is silent.
+      || (__TARGET__ === 'safari' && !!prev.failover?.exhausted !== !!next.failover?.exhausted)
     ) {
       result = await applyProxy(next);
     }
@@ -61,16 +73,13 @@ function commit(update: (d: WooPortalData) => WooPortalData, force: Reapply = {}
         chrome.alarms.create(SAFARI_POLL_ALARM, { periodInMinutes: 0.5 });
       } else {
         void chrome.alarms.clear(SAFARI_POLL_ALARM);
-        lastSafariErrorCount = 0;
       }
     }
-    const spoof = spoofConfigOf(next);
-    if (force.spoof || JSON.stringify(spoofConfigOf(prev)) !== JSON.stringify(spoof)) {
-      await applySpoof(spoof);
-    }
+    if (force.spoof || spoofChanged(prev, next)) await applySpoof(spoofConfigOf(next));
     await refreshIcon();
     return result;
-  });
+  };
+  return serialize(() => (safariTunnel ? safariTunnel.during(run) : run()));
 }
 
 
@@ -181,26 +190,7 @@ async function profilesChanged(): Promise<ActionResult> {
   return refreshProxyPlace(true);
 }
 
-async function checkSafariTunnel(): Promise<void> {
-  const data = await readData();
-  if (!activeProfileOf(data)) return;
-  const status = await getSafariProxyStatus();
-  const { disconnected, failed, nextErrorCount } = reconcileSafariStatus(status, lastSafariErrorCount);
-  lastSafariErrorCount = nextErrorCount;
-  if (disconnected) {
-    await commit(withDirect);
-    void refreshRealPlace();
-    return;
-  }
-  if (failed && data.failover?.enabled) {
-    void failover.onFailure();
-  }
-}
-
 async function getState(): Promise<BgState> {
-  if (__TARGET__ === 'safari') {
-    await checkSafariTunnel();
-  }
   const data = await readData();
   const nameOf = (id: string) => data.profiles.find(p => p.id === id)?.name ?? '';
   const { moved } = data.failover ?? {};
@@ -235,7 +225,7 @@ if (__TARGET__ === 'firefox') {
   }, { urls: ['<all_urls>'] });
 } else if (__TARGET__ === 'safari') {
   chrome.alarms.onAlarm.addListener(alarm => {
-    if (alarm.name === SAFARI_POLL_ALARM) void checkSafariTunnel();
+    if (alarm.name === SAFARI_POLL_ALARM) void safariTunnel?.check();
   });
 } else {
   chrome.proxy.onProxyError.addListener(details => {
@@ -313,6 +303,7 @@ async function handle(msg: BgMessage): Promise<unknown> {
     case 'GET_STATE':
       return getState();
     case 'REFRESH_PLACE': {
+      await safariTunnel?.check();
       const data = await readData();
       const result = activeProfileOf(data)
         // They were all silent last time: see whether one is back.

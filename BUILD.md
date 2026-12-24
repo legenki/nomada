@@ -31,6 +31,34 @@ npm run build      # → dist/
 npm run package    # → nomada-extension.zip
 ```
 
+## Safari (macOS and iOS)
+
+Needs Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```sh
+npm ci
+npm run build:safari     # → dist-safari/, copied into the Xcode project
+npm run generate:safari  # only after changing safari/Nomada/project.yml
+swift test --package-path safari/NomadaCore
+```
+
+Copy `safari/Config/Local.xcconfig.example` to `Local.xcconfig`, put your team ID
+in it, and run the "Nomada (iOS)" or "Nomada (macOS)" scheme of
+`safari/Nomada/Nomada.xcodeproj`. `Info.plist` and `.entitlements` files are
+written by XcodeGen: change them in `project.yml`, or the change is lost.
+
+Safari extensions can't set a proxy, so the app contains a packet tunnel
+(`NEPacketTunnelProvider`) that points the system at a small relay on 127.0.0.1.
+The tunnel needs a paid developer team and doesn't run in the iOS Simulator.
+While it is on, the proxy applies to web traffic from every app on the device.
+
+To try it in Safari on a Mac, copy the signed `Nomada.app` to `/Applications`,
+open it once to allow the VPN configuration, then turn the extension on in Safari
+→ Settings → Extensions and let it work on all websites. Keep only one copy of
+the app on the Mac: each new copy macOS finds (a build in DerivedData is enough)
+restarts the extension, and Nomada switches off. Remove a build with
+`lsregister -u <path>` before deleting it.
+
 ## What ends up in the package
 
 | Output | Built from |
@@ -55,8 +83,10 @@ the settings page downloads.
 
 ## Releasing
 
-1. Bump the version in `manifest.json`, `manifest.firefox.json`, `package.json`
-   and `package-lock.json`, and commit as `chore: release X.Y.Z`.
+1. Bump the version in `manifest.json`, `manifest.firefox.json`,
+   `manifest.safari.json`, `safari/Nomada/project.yml` (`MARKETING_VERSION`),
+   `package.json` and `package-lock.json`, run `npm run build:safari` and
+   `npm run generate:safari`, and commit as `chore: release X.Y.Z`.
 2. Run `npm run package` and `npm run package:firefox`.
 3. Upload to the Chrome Web Store and AMO; AMO also needs `nomada-firefox-source.zip`.
 4. Publish the GitHub release, tagged on the release commit:

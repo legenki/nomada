@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { spoofConfigOf, isFresh, withProxyPlace } from '../src/background/state-helpers';
+import { spoofChanged, spoofConfigOf, isFresh, withProxyPlace } from '../src/background/state-helpers';
+import { migrateData } from '../src/lib/storage-migration';
 import type { Place, ProxyPlace, WooPortalData } from '../src/types';
 
 const place: ProxyPlace = {
@@ -71,6 +72,22 @@ describe('spoofConfigOf', () => {
     const cfg = spoofConfigOf(transitioning);
     expect(cfg).not.toBeNull();
     expect(cfg?.timezone).toBe('Europe/Moscow');
+  });
+});
+
+describe('spoofChanged', () => {
+  it('stops spoofing when a switch to a dead proxy turns Nomada off', () => {
+    // Pages keep the old place during the switch, but reading the state back drops it.
+    const switched = migrateData({ ...baseData, profiles: [...baseData.profiles, { ...baseData.profiles[0], id: 'dead' }], activeProfileId: 'dead' });
+    expect(switched.enabled).toBe(true);
+    expect(spoofConfigOf(switched)).toBeNull();
+    expect(spoofChanged(switched, { ...switched, enabled: false })).toBe(true);
+  });
+
+  it('leaves the pages alone when nothing they see changes', () => {
+    expect(spoofChanged(baseData, { ...baseData, settings: { notifyChange: false, notifyError: false } })).toBe(false);
+    const off = { ...baseData, enabled: false };
+    expect(spoofChanged(off, { ...off, realPlace: undefined })).toBe(false);
   });
 });
 

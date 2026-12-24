@@ -60,7 +60,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 150));
  * meanwhile, and the stored proxy setting is put back afterwards.
  */
 export async function detectProxyType(target: ProbeTarget, data: WooPortalData, platform = TARGET): Promise<DetectResult> {
-  if (__TARGET__ === 'safari' || platform === 'safari') {
+  if (__TARGET__ === 'safari') {
     return detectSafariProxy(target, data.realPlace?.ip);
   }
   // Chrome has one browser-wide proxy setting: swap in a PAC that sends only the

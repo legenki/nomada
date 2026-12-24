@@ -21,6 +21,26 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     CODE_SIGN_STYLE: Automatic
+    REGISTER_APP_GROUPS: YES
+
+# xcodegen rewrites the Info.plist and .entitlements files on every run: change them here.
+x-version: &version
+  CFBundleShortVersionString: $(MARKETING_VERSION)
+  CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+
+x-ios-rights: &ios-rights
+  com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+  com.apple.security.application-groups: [group.com.legenki.nomada]
+
+x-mac-rights: &mac-rights
+  <<: *ios-rights
+  com.apple.security.app-sandbox: true
+
+# The tunnel's relay and the Auto check listen on 127.0.0.1 and connect to proxies.
+x-mac-relay-rights: &mac-relay-rights
+  <<: *mac-rights
+  com.apple.security.network.client: true
+  com.apple.security.network.server: true
 
 targets:
   Nomada (macOS):
@@ -33,10 +53,13 @@ targets:
     info:
       path: macOS (App)/Info.plist
       properties:
+        <<: *version
         CFBundleDisplayName: Nomada
         LSMinimumSystemVersion: "13.3"
+        LSApplicationCategoryType: public.app-category.utilities
     entitlements:
       path: macOS (App)/Nomada-macOS.entitlements
+      properties: *mac-rights
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada
@@ -69,12 +92,14 @@ targets:
     info:
       path: macOS (Extension)/Info.plist
       properties:
+        <<: *version
         CFBundleDisplayName: Nomada
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
     entitlements:
       path: macOS (Extension)/NomadaExtension-macOS.entitlements
+      properties: *mac-relay-rights
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.extension
@@ -90,12 +115,14 @@ targets:
     info:
       path: Shared (Tunnel)/Info.plist
       properties:
+        <<: *version
         CFBundleDisplayName: Nomada Tunnel
         NSExtension:
           NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
     entitlements:
       path: Shared (Tunnel)/NomadaTunnel-macOS.entitlements
+      properties: *mac-relay-rights
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.tunnel
@@ -113,14 +140,17 @@ targets:
     info:
       path: iOS (App)/Info.plist
       properties:
+        <<: *version
         CFBundleDisplayName: Nomada
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
     entitlements:
       path: iOS (App)/Nomada-iOS.entitlements
+      properties: *ios-rights
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada
@@ -154,12 +184,14 @@ targets:
     info:
       path: iOS (Extension)/Info.plist
       properties:
+        <<: *version
         CFBundleDisplayName: Nomada
         NSExtension:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
     entitlements:
       path: iOS (App)/Nomada-iOS.entitlements
+      properties: *ios-rights
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.extension
@@ -176,12 +208,14 @@ targets:
     info:
       path: Shared (Tunnel)/Info.plist
       properties:
+        <<: *version
         CFBundleDisplayName: Nomada Tunnel
         NSExtension:
           NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
     entitlements:
       path: iOS (App)/Nomada-iOS.entitlements
+      properties: *ios-rights
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legenki.nomada.tunnel

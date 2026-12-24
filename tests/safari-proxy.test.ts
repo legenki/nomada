@@ -5,8 +5,9 @@ import {
   applySafariProxy,
   detectSafariProxy,
   getSafariProxyStatus,
-  reconcileSafariStatus,
+  createTunnelWatch,
   type NativeMessenger,
+  type SafariProxyStatus,
 } from '../src/background/safari-proxy';
 
 const sampleProfile: ProxyProfile = {
@@ -137,26 +138,70 @@ describe('safari-proxy', () => {
     expect(NATIVE_APP_ID).toBe('com.legenki.nomada');
   });
 
-  it('reconcileSafariStatus detects manual VPN disconnect and errorCount increases', () => {
-    expect(reconcileSafariStatus({ connected: false, errorCount: 0 }, 2)).toEqual({
-      disconnected: true,
-      failed: false,
-      nextErrorCount: 0,
+  describe('createTunnelWatch', () => {
+    const setup = (status: SafariProxyStatus | null, on = true) => {
+      const deps = {
+        isOn: vi.fn(async () => on),
+        status: vi.fn(async () => status),
+        onDown: vi.fn(async () => {}),
+        onErrors: vi.fn(),
+      };
+      return { deps, watch: createTunnelWatch(deps) };
+    };
+
+    it('reports a tunnel switched off outside Nomada', async () => {
+      const { deps, watch } = setup({ connected: false, errorCount: 3 });
+      await watch.check();
+      expect(deps.onDown).toHaveBeenCalledTimes(1);
+      expect(deps.onErrors).not.toHaveBeenCalled();
     });
-    expect(reconcileSafariStatus({ connected: true, errorCount: 3, lastError: 'timeout' }, 1)).toEqual({
-      disconnected: false,
-      failed: true,
-      nextErrorCount: 3,
+
+    it('reports proxy errors while the tunnel is up', async () => {
+      const { deps, watch } = setup({ connected: true, errorCount: 1 });
+      await watch.check();
+      expect(deps.onErrors).toHaveBeenCalledTimes(1);
+      expect(deps.onDown).not.toHaveBeenCalled();
     });
-    expect(reconcileSafariStatus({ connected: true, errorCount: 1 }, 1)).toEqual({
-      disconnected: false,
-      failed: false,
-      nextErrorCount: 1,
+
+    it('stays quiet when all is well, unknown, or Nomada is off', async () => {
+      for (const { deps, watch } of [
+        setup({ connected: true, errorCount: 0 }),
+        setup(null),
+        setup({ connected: false, errorCount: 0 }, false),
+      ]) {
+        await watch.check();
+        expect(deps.onDown).not.toHaveBeenCalled();
+        expect(deps.onErrors).not.toHaveBeenCalled();
+      }
     });
-    expect(reconcileSafariStatus(null, 1)).toEqual({
-      disconnected: false,
-      failed: false,
-      nextErrorCount: 1,
+
+    it("doesn't mistake a tunnel that is still starting for one that was switched off", async () => {
+      const { deps, watch } = setup({ connected: false, errorCount: 0 });
+      let started = () => {};
+      const change = watch.during(() => new Promise<void>(resolve => { started = resolve; }));
+      await watch.check();
+      expect(deps.status).not.toHaveBeenCalled();
+      started();
+      await change;
+      expect(deps.onDown).not.toHaveBeenCalled();
+    });
+
+    it('ignores an answer from before a change', async () => {
+      const { deps, watch } = setup({ connected: true, errorCount: 0 });
+      deps.status.mockImplementation(async () => {
+        await watch.during(async () => {}); // the user switches proxies meanwhile
+        return { connected: false, errorCount: 2 };
+      });
+      await watch.check();
+      expect(deps.onDown).not.toHaveBeenCalled();
+      expect(deps.onErrors).not.toHaveBeenCalled();
+    });
+
+    it('watches again after a change that failed', async () => {
+      const { deps, watch } = setup({ connected: false, errorCount: 0 });
+      await expect(watch.during(async () => { throw new Error('no'); })).rejects.toThrow('no');
+      await watch.check();
+      expect(deps.onDown).toHaveBeenCalledTimes(1);
     });
   });
 });

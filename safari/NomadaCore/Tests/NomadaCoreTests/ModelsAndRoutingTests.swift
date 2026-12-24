@@ -78,10 +78,10 @@ final class ModelsAndRoutingTests: XCTestCase {
 
         store.recordError("refused")
         store.recordError("timeout")
-        let status = store.status(connected: true)
+        let status = store.takeStatus(connected: true)
         XCTAssertEqual(status, TunnelStatusResponse(connected: true, errorCount: 2, lastError: "timeout"))
 
         store.resetErrors()
-        XCTAssertEqual(store.status(connected: false), TunnelStatusResponse(connected: false, errorCount: 0, lastError: nil))
+        XCTAssertEqual(store.takeStatus(connected: false), TunnelStatusResponse(connected: false, errorCount: 0, lastError: nil))
     }
 }

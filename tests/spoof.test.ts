@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { withLocale, normalizeYear, install, CONFIG_EVENT } from '../src/content/spoof-main';
+import { withLocale, withRelayOnly, normalizeYear, install, CONFIG_EVENT } from '../src/content/spoof-main';
 import type { SpoofConfig } from '../src/types';
 
 const config: SpoofConfig = {
@@ -9,6 +9,24 @@ const config: SpoofConfig = {
   lat: -34.61,
   lon: -58.38,
 };
+
+describe('withRelayOnly', () => {
+  it('leaves WebRTC alone while Nomada is off', () => {
+    const rtc = { iceServers: [] };
+    expect(withRelayOnly(rtc, null)).toBe(rtc);
+    expect(withRelayOnly(undefined, null)).toBeUndefined();
+  });
+
+  it('keeps the page settings but allows relays only', () => {
+    const iceServers = [{ urls: 'stun:stun.example.com' }];
+    expect(withRelayOnly({ iceServers, iceTransportPolicy: 'all' }, config)).toEqual({ iceServers, iceTransportPolicy: 'relay' });
+    expect(withRelayOnly(undefined, config)).toEqual({ iceTransportPolicy: 'relay' });
+  });
+
+  it('lets the engine reject nonsense', () => {
+    expect(withRelayOnly(5, config)).toBe(5);
+  });
+});
 
 describe('withLocale', () => {
   it('returns untouched locales when config is null', () => {
