@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { withLocale, withRelayOnly, normalizeYear, install, CONFIG_EVENT } from '../src/content/spoof-main';
+import { withLocale, withRelayOnly, normalizeYear, install } from '../src/content/spoof-main';
 import type { SpoofConfig } from '../src/types';
 
 const config: SpoofConfig = {
@@ -59,15 +59,12 @@ describe('normalizeYear', () => {
   });
 });
 
-describe('install and dispatchEvent isolation', () => {
-  it('blocks page-originated nomada:config dispatch and protects against double installation', () => {
-    let nativeDispatched = false;
+describe('install', () => {
+  it('leaves dispatchEvent alone and patches a window once', () => {
     class FakeEventTarget {
-      dispatchEvent(_event: { type: string }) {
-        nativeDispatched = true;
-        return true;
-      }
+      dispatchEvent() { return true; }
     }
+    const { dispatchEvent } = FakeEventTarget.prototype;
     function FakeDate() {}
     FakeDate.prototype = {};
     function FakeDTF() {}
@@ -85,14 +82,8 @@ describe('install and dispatchEvent isolation', () => {
     install(fakeWin);
     expect(Reflect.ownKeys(fakeWin)).toEqual(keys); // nothing a page could recognise Nomada by
 
-    const target = new FakeEventTarget();
-    const blocked = target.dispatchEvent({ type: CONFIG_EVENT });
-    expect(blocked).toBe(false);
-    expect(nativeDispatched).toBe(false);
-
-    const otherAllowed = target.dispatchEvent({ type: 'click' });
-    expect(otherAllowed).toBe(true);
-    expect(nativeDispatched).toBe(true);
+    // One that answers differently to our event names would show pages that Nomada is there.
+    expect(FakeEventTarget.prototype.dispatchEvent).toBe(dispatchEvent);
 
     // Second call on already installed window is a no-op
     const { Date: patchedDate } = fakeWin;

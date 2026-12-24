@@ -1,11 +1,9 @@
 // Runs in the page's own JS world at document_start (registered only while
 // Nomada is ON). Makes the page see the proxy's timezone, locale and location.
-// The config arrives from spoof-bridge.ts (isolated world) through a DOM event,
+// The config arrives from spoof-bridge.ts (isolated world) through DOM events,
 // before the page's first script. With no config every hook passes through.
 import type { SpoofConfig } from '../types';
 import { createTz } from './tz';
-
-export const CONFIG_EVENT = 'nomada:config';
 
 let cfg: SpoofConfig | null = null;
 let frozenLanguages: readonly string[] | null = null;
@@ -90,13 +88,25 @@ export function normalizeYear(val: number): number {
   const y = Math.trunc(val);
   return y >= 0 && y <= 99 ? y + 1900 : y;
 }
+
+const sameList = (a: readonly string[] = [], b: readonly string[] = []): boolean => {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
+
+/**
+ * Runs when the page may already have replaced any built-in, so it calls none, not
+ * even an array's iterator: the page would see the call, or throw to keep the config out.
+ */
 export function applyConfig(newCfg: SpoofConfig | null): void {
   // Like the real one, navigator.languages stays the same object while nothing changes.
-  if (String(newCfg?.languages) !== String(cfg?.languages)) frozenLanguages = null;
+  if (!sameList(newCfg?.languages, cfg?.languages)) frozenLanguages = null;
   cfg = newCfg;
-  // Later, on their own: these call the page back, and it may throw.
-  for (const answer of waiting) later(answer);
+  const answers = waiting;
   waiting = [];
+  // Later, on their own: these call the page back, and it may throw.
+  for (let i = 0; i < answers.length; i++) later(answers[i]);
 }
 
 export function install(win: Window & typeof globalThis): void {
@@ -114,16 +124,6 @@ export function install(win: Window & typeof globalThis): void {
   const setTime = DP.setTime;
   const realTzOffset = DP.getTimezoneOffset;
   const realParse = RealDate.parse;
-
-  // ── Protect internal event from page-script forgery ───────────────────
-  if (win.EventTarget?.prototype) {
-    replaceMethod(win.EventTarget.prototype, 'dispatchEvent', orig => function (this: EventTarget, event: Event) {
-      if (event?.type === CONFIG_EVENT) {
-        return false;
-      }
-      return orig.call(this as never, event as never);
-    });
-  }
 
   // ── Function.prototype.toString: keep replacements looking native ──────
   replaceMethod(win.Function.prototype, 'toString', orig => function (this: unknown) {
@@ -335,15 +335,20 @@ if (typeof window !== 'undefined') {
     // Never break the page.
   }
 
-  // Listen on window (highest in capture hierarchy). Runs before any page listeners.
-  window.addEventListener(CONFIG_EVENT, e => {
-    e.stopImmediatePropagation();
-    const detail = (e as CustomEvent<unknown>).detail;
-    try {
-      applyConfig(typeof detail === 'string' && detail ? JSON.parse(detail) as SpoofConfig : null);
-    } catch {
-      applyConfig(null);
-    }
-  }, true);
+  // Taken before the page can put its own here and have a say in what the config is.
+  const { apply } = Reflect;
+  const { parse } = JSON;
+  const getDetail = Object.getOwnPropertyDescriptor(CustomEvent.prototype, 'detail')!.get!;
+  const detailOf = (e: Event) => apply(getDetail, e, []) as string;
+
+  // Any page can send events, and listen to those whose name it knows. So the only one with
+  // a fixed name comes before the page's scripts and brings a random name for all the others.
+  window.addEventListener('nomada:key', keyEvent => {
+    keyEvent.preventDefault(); // tells the bridge that it was heard
+    window.addEventListener(detailOf(keyEvent), e => {
+      const config = detailOf(e);
+      applyConfig(config ? parse(config) as SpoofConfig : null);
+    }, true);
+  }, { capture: true, once: true });
   if (__TARGET__ === 'safari') window.dispatchEvent(new Event('nomada:ready')); // see spoof-bridge.ts
 }
