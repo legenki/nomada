@@ -57,6 +57,7 @@ targets:
         CFBundleDisplayName: Nomada
         LSMinimumSystemVersion: "13.3"
         LSApplicationCategoryType: public.app-category.utilities
+        ITSAppUsesNonExemptEncryption: false # only the system's own TLS
     entitlements:
       path: macOS (App)/Nomada-macOS.entitlements
       properties: *mac-rights
@@ -148,6 +149,7 @@ targets:
         <<: *version
         CFBundleDisplayName: Nomada
         UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown

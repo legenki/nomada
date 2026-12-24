@@ -1,7 +1,7 @@
 import { readData, updateProfiles } from '../lib/storage';
 import { isProtected, proxyPlaceOf, selectedProfileOf } from '../lib/state';
 import { escHtml } from '../lib/html';
-import { SOCKS_LOGIN, SUPPORTS_PAC } from '../lib/platform';
+import { PUBLIC_GALLERY, SOCKS_LOGIN, SUPPORTS_PAC } from '../lib/platform';
 import { flagHtml, paintFlags } from '../lib/flags';
 import type { ActionResult, BgMessage, DetectResult, ProxyConfig, ProxyProfile, PublicProxy, WooPortalData } from '../types';
 import { parseProxyString } from './parse';
@@ -461,11 +461,13 @@ let pressedBackdrop = false;
 dialog.addEventListener('pointerdown', e => { pressedBackdrop = e.target === dialog; });
 dialog.addEventListener('click', e => { if (pressedBackdrop && e.target === dialog) dialog.close(); });
 
-renderGallery = initGallery({
-  profiles: () => data?.profiles ?? [],
-  add: async p => { await addPublic(p); },
-  use: usePublic,
-}).render;
+if (PUBLIC_GALLERY) {
+  renderGallery = initGallery({
+    profiles: () => data?.profiles ?? [],
+    add: async p => { await addPublic(p); },
+    use: usePublic,
+  }).render;
+}
 
 // Light / dark: theme.js has set data-theme already; the switch shows it and changes it.
 const themeRadios = document.querySelectorAll<HTMLInputElement>('input[name="theme"]');

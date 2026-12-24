@@ -16,7 +16,7 @@ Safari Web Extensions lack `browser.proxy`, `webRequest.onAuthRequired`, and `pr
 - **WebRTC trade-off:** `NEProxySettings` routes all HTTP, HTTPS, and WebSocket traffic through the local relay, but does not intercept raw UDP (WebRTC). A STUN server would still see the real IP, so while Nomada is on `spoof-main.ts` limits `RTCPeerConnection` to relay servers (`iceTransportPolicy: 'relay'`). A TURN server the page picks still sees the real IP; full UDP tunneling is out of scope for v1.
 
 - **The tunnel is device-wide:** `NEProxySettings` applies to web traffic from every app, not only Safari. The app says so before asking for the VPN configuration.
-- **App Store (checked 2026-12-24):** guideline 5.4 allows VPN apps only from developers enrolled as an *organization*. An individual account can run the app on its own devices, but publishing it needs an organization account (or Apple's agreement that this isn't a VPN service).
+- **App Store (checked 2026-12-25):** guideline 5.4 lets only developers enrolled as an *organization* offer a VPN *service*. Nomada is submitted from an individual account as a utility for the user's own proxy, as other proxy clients there are; review may still see it differently. So the Safari build has no gallery of public proxies (`PUBLIC_GALLERY`), and the app says what happens to the user's data above the button that adds the VPN configuration. TN3120 also calls a proxy server inside a packet tunnel provider an unsupported use; the alternative would be an `NETransparentProxyProvider`.
 
 ## Differences from Chrome and Firefox
 

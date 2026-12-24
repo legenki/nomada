@@ -56,6 +56,17 @@ struct ContentView: View {
                 }
             }
 
+            // App Store guideline 5.4: what happens to the user's data, before anything is set up.
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Your data", systemImage: "hand.raised.fill")
+                    .font(.headline)
+                Text("You bring your own proxy: Nomada has no servers and sends nothing to its developer. Your proxies stay on this device, and a login is sent only to its own proxy. While Nomada is on, your web traffic goes through the proxy you picked, and whoever runs it can see which sites you visit. To show places, Nomada asks ipwho.is where an IP address is: yours while it is off, the proxy's while it is on.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Link("Privacy policy", destination: URL(string: "https://github.com/legenki/nomada/blob/main/PRIVACY.md")!)
+                    .font(.callout)
+            }
+
             VStack(alignment: .leading, spacing: 10) {
                 Label(
                     vpnConfigured ? "VPN configuration is ready" : "Allow the VPN configuration",
@@ -106,10 +117,6 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
                 #endif
             }
-
-            Text("Nomada has no servers and collects no data. Traffic goes only to the proxy you choose; ipwho.is is asked where it exits.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(24)
