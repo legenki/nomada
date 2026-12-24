@@ -84,7 +84,7 @@ Network: the only remote service is https://ipwho.is (IP → location), declared
 
 proxy.onRequest routes traffic through the proxy the user configured. While Nomada is on, each answer is [proxyInfo, null], so a dead proxy fails the request rather than falling back to a direct connection. While it's off the listener returns undefined (the browser's own settings apply).
 
-Content scripts (spoof-main.js in the MAIN world, spoof-bridge.js isolated) are registered only while Nomada is on; they override Date/Intl/navigator.language/geolocation with the proxy location's values.
+Content scripts (spoof-main.js in the MAIN world, spoof-bridge.js isolated) are registered only while Nomada is on; they override Date/Intl/navigator.language/geolocation with the proxy location's values. place/0.js … place/33.js are one-line files that run before spoof-bridge.js: which of them are registered tells it the proxy's time zone and language (a bit each), because storage answers only after the page's first scripts (src/lib/place-files.ts).
 
 innerHTML in popup.js / options.js renders the proxy list from the user's own settings and the public proxy gallery; every value is passed through an HTML-escaping function (src/lib/html.ts escHtml) or is a constant.
 

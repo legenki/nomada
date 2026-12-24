@@ -65,6 +65,7 @@ restarts the extension, and Nomada switches off. Remove a build with
 |---|---|
 | `background.js` | `src/background/` |
 | `spoof-main.js`, `spoof-bridge.js` | `src/content/` |
+| `place/*.js` | `src/lib/place-files.ts`: one-line files; which of them run tells a page's first scripts the proxy's time zone and language |
 | `popup.html/js/css` | `src/popup/`, `src/styles/` |
 | `options.html/js/css` | `src/options/`, `src/styles/` |
 | `manifest.json` | `manifest.firefox.json` (Firefox) or `manifest.json` (Chrome) |

@@ -54,7 +54,8 @@ Safari Web Extensions lack `browser.proxy`, `webRequest.onAuthRequired`, and `pr
 - **`src/background/spoof.ts` & `src/content/spoof-bridge.ts`:**
   - Use `chrome.storage.local` on Safari (same as Firefox).
   - Use an explicit Safari `ALL_RESOURCE_TYPES` list (`main_frame`, `sub_frame`, `stylesheet`, `script`, `image`, `font`, `xmlhttprequest`, `ping`, `media`, `websocket`, `other`). Not `object` or `csp_report`: WebKit accepts a rule that names either and then never applies it, so `Accept-Language` stays real.
-  - Omit `matchOriginAsFallback` in `registerContentScripts` on Safari for Safari 16.4 compatibility.
+  - Register with `matchOriginAsFallback`, so that empty iframes are covered too; if a Safari version refuses it, register without.
+  - WebKit removes registered scripts only from the tabs it already has: ones opened later still run every version ever registered, oldest first. So before removing them, the bridge is updated once more to a version that says "off" (`place/off.js`, in the Safari build only). Otherwise a page's first scripts would go on seeing the last proxy's place.
 - **`src/background/index.ts` & `src/popup/index.ts`:**
   - Tree-shake out `chrome.proxy.*` and `chrome.webRequest.*` listeners on Safari.
   - Enable the `<all_urls>` host-permission check, `permissions.onRemoved` listener, and popup "Allow" banner for Safari (same as Firefox).

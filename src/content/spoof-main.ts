@@ -1,15 +1,17 @@
 // Runs in the page's own JS world at document_start (registered only while
 // Nomada is ON). Makes the page see the proxy's timezone, locale and location.
-// The config arrives from spoof-bridge.ts (isolated world) through a DOM event;
-// until it does — and whenever it's cleared — every hook passes through.
+// The config arrives from spoof-bridge.ts (isolated world) through a DOM event,
+// before the page's first script. With no config every hook passes through.
 import type { SpoofConfig } from '../types';
 import { createTz } from './tz';
 
 export const CONFIG_EVENT = 'nomada:config';
-const INSTALLED_KEY = '__nomada_installed__';
 
 let cfg: SpoofConfig | null = null;
 let frozenLanguages: readonly string[] | null = null;
+/** Location answers held back until the proxy's coordinates are known. */
+let waiting: (() => void)[] = [];
+const later = globalThis.setTimeout;
 
 // Sources shown by Function.prototype.toString for our replacements.
 const disguised = new WeakMap<object, string>();
@@ -89,18 +91,18 @@ export function normalizeYear(val: number): number {
   return y >= 0 && y <= 99 ? y + 1900 : y;
 }
 export function applyConfig(newCfg: SpoofConfig | null): void {
+  // Like the real one, navigator.languages stays the same object while nothing changes.
+  if (String(newCfg?.languages) !== String(cfg?.languages)) frozenLanguages = null;
   cfg = newCfg;
-  frozenLanguages = null;
+  // Later, on their own: these call the page back, and it may throw.
+  for (const answer of waiting) later(answer);
+  waiting = [];
 }
 
 export function install(win: Window & typeof globalThis): void {
-  const winObj = win as unknown as Record<string, unknown>;
-  if (winObj[INSTALLED_KEY] || installed.has(win)) return;
-  try {
-    Object.defineProperty(win, INSTALLED_KEY, { value: true, configurable: false, enumerable: false, writable: false });
-  } catch {
-    // Sealed window
-  }
+  // Per copy of this script: an iframe may also be patched by its own copy, which is
+  // harmless, while a mark on the window would show pages that Nomada is there.
+  if (installed.has(win)) return;
   installed.add(win);
 
   // Capture originals before anything in this window is patched.
@@ -263,7 +265,7 @@ export function install(win: Window & typeof globalThis): void {
   const GeoCoords = (win as unknown as Record<string, { prototype: object } | undefined>).GeolocationCoordinates;
   function fakePosition(c: SpoofConfig): GeolocationPosition {
     const coordsData = {
-      latitude: c.lat, longitude: c.lon, accuracy: 20,
+      latitude: c.lat!, longitude: c.lon!, accuracy: 20,
       altitude: null, altitudeAccuracy: null, heading: null, speed: null,
     };
     const timestamp = Date.now();
@@ -282,12 +284,19 @@ export function install(win: Window & typeof globalThis): void {
       replaceMethod(GP, name, orig => function (this: Geolocation, success?: unknown, error?: unknown, options?: unknown) {
         if (!cfg || typeof success !== 'function') return orig.call(this, success as never, error as never, options as never);
         const c = cfg;
-        const ok = () => (success as PositionCallback)(fakePosition(c));
+        const answer = (asIs: () => void): void => {
+          const known = c.lat === undefined ? cfg : c;
+          if (!known) asIs(); // switched off meanwhile
+          else if (known.lat === undefined) waiting.push(() => answer(asIs));
+          else (success as PositionCallback)(fakePosition(known));
+        };
         // Keep the real permission prompt; only a denial is passed through as-is.
-        return orig.call(this, ok as never, ((err: GeolocationPositionError) => {
-          if (err.code === 1) (error as PositionErrorCallback | undefined)?.(err);
-          else ok();
-        }) as never, options as never);
+        return orig.call(this, ((pos: GeolocationPosition) => answer(() => (success as PositionCallback)(pos))) as never,
+          ((err: GeolocationPositionError) => {
+            const fail = () => (error as PositionErrorCallback | undefined)?.(err);
+            if (err.code === 1) fail();
+            else answer(fail);
+          }) as never, options as never);
       });
     }
   }
@@ -336,4 +345,5 @@ if (typeof window !== 'undefined') {
       applyConfig(null);
     }
   }, true);
+  if (__TARGET__ === 'safari') window.dispatchEvent(new Event('nomada:ready')); // see spoof-bridge.ts
 }

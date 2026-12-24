@@ -98,8 +98,9 @@ export interface SpoofConfig {
   timezone: string;
   locale: string;
   languages: string[];
-  lat: number;
-  lon: number;
+  /** Missing only while a page starts: the coordinates follow from storage. */
+  lat?: number;
+  lon?: number;
 }
 
 export interface ActionResult {
